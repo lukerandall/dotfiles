@@ -1,7 +1,4 @@
 {
-  "env": {
-    "DISABLE_TELEMETRY": "1"
-  },
   "attribution": {
     "commit": "",
     "pr": ""
@@ -36,9 +33,6 @@
     ],
     "deny": []
   },
-  "hooks": {
-    "PostToolUse": []
-  },
   "enabledPlugins": {
     "rust-analyzer-lsp@claude-plugins-official": true,
     "ruby-lsp@claude-plugins-official": true,
@@ -53,7 +47,11 @@
     }
   },
   "alwaysThinkingEnabled": true,
+  "tui": "fullscreen",
   "autoMemoryEnabled": true,
-  "voiceEnabled": true,
-  "editorMode": "vim"
+  "skipWorkflowUsageWarning": true,
+  "theme": "dark",
+  "editorMode": "vim",
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true
 }

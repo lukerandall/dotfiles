@@ -34,9 +34,9 @@ Stages stop on errors. Dry-run only describes stages and validates planned
 links; it does not simulate network availability, credentials, or installations.
 Homebrew and App Store installation may require interaction. The shell stage may
 ask for your password. macOS permission grants and account sign-ins remain manual.
-Homebrew requires explicit trust for the Atlassian CLI formula. After reviewing
-its source, run `brew trust --formula atlassian/acli/acli` once on a new machine.
-Setup does not automatically grant tap trust.
+The Brewfile declares formula-level trust for the approved Atlassian CLI and
+JWT CLI sources with `trusted: true`. Homebrew Bundle applies these declarations
+before loading the formulae; neither entire tap is trusted by setup.
 
 The links stage makes no changes if it finds a conflict. Existing correct links
 are skipped, including equivalent relative symlinks. Files, directories, and

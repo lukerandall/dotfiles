@@ -14,7 +14,7 @@ mas 'StopTheMadness Pro',   id: 6471380298
 
 tap 'atlassian/acli'
 
-brew 'atlassian/acli/acli'
+brew 'atlassian/acli/acli', trusted: true
 brew 'argc'
 brew 'atuin'
 brew 'awscli'
@@ -36,7 +36,7 @@ brew 'gron'
 brew 'gtop'
 brew 'jj'
 brew 'jq'
-brew 'mike-engel/jwt-cli/jwt-cli'
+brew 'mike-engel/jwt-cli/jwt-cli', trusted: true
 brew 'mise'
 brew 'neovim'
 brew 'overmind'

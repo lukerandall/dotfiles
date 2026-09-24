@@ -5,10 +5,19 @@ Brewfile.lock.json
 Fonts.brewfile.lock.json
 fish/local.fish
 fish/fish_variables
-fish/completions/
+fish/completions/fzf_configure_bindings.fish
 fish/functions/_fzf*
 fish/functions/fzf*
-fish/conf.d/
+fish/conf.d/*
+!fish/conf.d/mise-activate.fish
 mise/age.txt
 jj/conf.d/*.toml
 jj/repos/*/**
+
+# Fisher-managed state (authored functions remain tracked).
+fish/functions/fisher.fish
+
+# Private SSH and GitHub CLI state must never be tracked.
+ssh/config.local
+ssh/config.local.d/
+gh/hosts.yml

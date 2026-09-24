@@ -6,6 +6,9 @@ echo "Installing homebrew"
 echo "Installing apps"
 brew bundle
 
+echo "Configuring login shell"
+./setup-shell.sh || exit $?
+
 echo "Linking dotfiles"
 ./link_dotfiles.rb
 

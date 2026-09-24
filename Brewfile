@@ -12,9 +12,9 @@ mas 'Slack',                id: 803453959
 mas 'StopTheMadness',       id: 1376402589
 # rubocop:enable Style/NumericLiterals
 
-tap 'atlassian/homebrew-acli'
+tap 'atlassian/acli'
 
-brew 'acli'
+brew 'atlassian/acli/acli'
 brew 'argc'
 brew 'atuin'
 brew 'awscli'

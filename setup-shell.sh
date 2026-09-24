@@ -1,5 +1,5 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env bash
+set -euo pipefail
 
 # Keep Homebrew's stable symlink; resolving it would pin a fish version.
 fish_shell=/opt/homebrew/bin/fish

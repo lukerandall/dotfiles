@@ -1,0 +1,7 @@
+# Private hosts, identities, and generated includes belong in this local file.
+Include ~/.ssh/config.local
+
+# Local settings above take precedence over these defaults.
+Host *
+    ServerAliveInterval 60
+    ServerAliveCountMax 3

@@ -41,3 +41,8 @@ acli jira auth status
 - Favour a TDD approach wherever possible
 
 - Always write tests/specs for new code.
+
+## Dotfiles privacy
+
+- Keep company-specific and personal information, other than my name and default public commit identity,
+  out of the dotfiles repository. Keep private configuration in untracked local files.

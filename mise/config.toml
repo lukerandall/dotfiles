@@ -1,4 +1,5 @@
 [tools]
+"cargo:https://github.com/lukerandall/shade" = "rev:6b7f8bcda0a66a1f6b230228095fbd22523bd125"
 "cargo:jj-vine" = "0.4.0"
 go = "latest"
 jjui = "latest"

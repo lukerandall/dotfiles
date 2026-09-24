@@ -9,7 +9,7 @@ mas 'Magic Lasso',          id: 1198047227
 mas 'Parcel',               id: 375589283
 mas 'Peek',                 id: 1554235898
 mas 'Slack',                id: 803453959
-mas 'StopTheMadness',       id: 1376402589
+mas 'StopTheMadness Pro',   id: 6471380298
 # rubocop:enable Style/NumericLiterals
 
 tap 'atlassian/acli'

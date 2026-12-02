@@ -1,0 +1,76 @@
+#!/bin/bash
+# Run Rust test and lint jobs on the M1 build host, so this Mac stays usable.
+#
+#   remote-heavy -- cargo nextest run     run on the M1, stream the output back
+#   remote-heavy --local -- cargo test    run here through deadband
+#   remote-heavy status                   show the M1's deadband jobs
+#
+# `cargo test`, `nextest`, `clippy`, `check`, `doc` and `bench` go to the M1.
+# Every other command, `cargo build` and `cargo run` included, runs here
+# through `deadband run`, because its output is needed on this machine.
+#
+# On the M1 the checkout's git root (without target/, .git and node_modules) is
+# copied to ~/remote-builds.noindex/<parent folder>-<folder>, so each checkout
+# keeps a warm target directory there, and the command runs in the same
+# subdirectory under the M1's own `deadband run`. That daemon admits a job by
+# load and memory and sets its thread count. Results stay on the M1.
+#
+# Environment variables are not sent to the M1. Use --local, or set
+# REMOTE_HEAVY_LOCAL=1, for tests that need local services: a `vq up` stack, a
+# local database or variables from the workspace. When the M1 does not answer
+# SSH within five seconds the job runs here.
+#
+# REMOTE_HEAVY_HOST overrides the host; HEAVY_WHO overrides the job's label.
+#
+# The remote commands are built here on purpose, with $HOME and $PATH left for
+# the M1's shell to expand.
+# shellcheck disable=SC2016,SC2029,SC2087
+set -u
+host="${REMOTE_HEAVY_HOST:-100.120.53.75}"
+# HostKeyAlias checks the host's known key under any name, so
+# REMOTE_HEAVY_HOST=lukes-macbook-pro.local works when Tailscale is stopped.
+ssh_opts=(-o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=30 -o HostKeyAlias=100.120.53.75)
+remote_path='export PATH=$HOME/.cargo/bin:/opt/homebrew/bin:$HOME/.local/bin:$PATH'
+
+if [ "${1:-}" = status ]; then
+  exec ssh "${ssh_opts[@]}" "$host" zsh -c "'$remote_path; deadband status'"
+fi
+local_only="${REMOTE_HEAVY_LOCAL:-}"
+[ "${1:-}" = --local ] && { local_only=1; shift; }
+[ "${1:-}" = -- ] && shift
+[ $# -gt 0 ] || { echo "usage: remote-heavy [--local] -- <command> | remote-heavy status" >&2; exit 2; }
+
+here="$(pwd -P)"
+root="$(git rev-parse --show-toplevel 2>/dev/null || echo "$here")"
+rel="${here#"$root"}"; rel="${rel#/}"
+name="$(basename "$(dirname "$root")")-$(basename "$root")"
+label="${HEAVY_WHO:-$name}"
+
+run_here() {
+  [ -n "${1:-}" ] && echo "remote-heavy: $1; running here" >&2
+  shift
+  command -v deadband >/dev/null || exec "$@"
+  exec deadband run --label "$label" -- "$@"
+}
+
+subcommand="${2:-}"
+case "$subcommand" in +*) subcommand="${3:-}" ;; esac
+remote=
+[ "$1" = cargo ] && case "$subcommand" in test|nextest|clippy|check|doc|bench) remote=1 ;; esac
+{ [ -z "$remote" ] || [ -n "$local_only" ]; } && run_here "" "$@"
+
+remote_dir="remote-builds.noindex/$name"
+ssh "${ssh_opts[@]}" "$host" "mkdir -p $remote_dir" 2>/dev/null ||
+  run_here "the M1 ($host) did not answer" "$@"
+rsync -a --delete --exclude /target/ --exclude /.git --exclude node_modules/ \
+  -e "ssh ${ssh_opts[*]}" "$root/" "$host:$remote_dir/" ||
+  run_here "copying the checkout to the M1 failed" "$@"
+
+quoted="$(printf '%q ' "$@")"
+ssh "${ssh_opts[@]}" "$host" zsh -s <<EOF
+$remote_path
+# The host sleeps after one idle minute and pauses builds; keep it awake
+# until this shell exits.
+caffeinate -s -i -w \$\$ &
+cd ~/$remote_dir/$(printf %q "$rel") && deadband run --label $(printf %q "$label") -- $quoted
+EOF

@@ -76,6 +76,16 @@ verbatim, as its last line.
   Also use `rg` through Bash for what Grep cannot do (`-o`, `-v`, `-r`
   replacements, or piping into another command). Never use `grep` unless `rg`
   is not installed.
+- Run Rust test and lint commands (`cargo test`, `cargo nextest`,
+  `cargo clippy`, `cargo check`, `cargo doc`, `cargo bench`) as
+  `remote-heavy -- <command>`. It runs them on my M1 build host, under that
+  machine's deadband, and runs them here through `deadband run` when the M1
+  does not answer. Environment variables are not sent to the M1, so a test
+  that needs local services, such as a `vq up` stack, a local database or the
+  workspace's environment variables, runs as
+  `remote-heavy --local -- <command>`. This replaces a repository's
+  instruction to run those commands through `deadband run --`. Other heavy
+  commands, `cargo build` included, still go through `deadband run --`.
 - Use the `gh` CLI to read GitHub state (PRs, issues, CI status). Push and
   open pull requests as the PR Creation section says.
 - To wait for CI on a GitHub pull request, run `gh pr checks <n> --watch` in

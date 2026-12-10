@@ -126,9 +126,17 @@ boundaries in the personal board, but only on a Mac where it is installed.
 Before you push, check it in the checkout: `git config core.hooksPath` prints
 the full path of `~/.config/board/hooks` and `git hook list pre-push` prints
 `hook from hookdir`, or `git hook list pre-push` lists `board-boundary`. If
-not, check what the push sends by hand and say in your report that the hook
-was missing:
-`git log -p --format=%B origin/main..HEAD | jq -Rs '{to: "github:<owner>/<repo>", text: .}' | board --personal call boundary.check --stdin`.
+not, run this check by hand in the checkout, which sends what the hook sends,
+and say in your report that the hook was missing:
+
+```sh
+{ printf 'branch: %s\n' "$(git branch --show-current)"
+  git log --format='email: %ae%nemail: %ce%nname: %an%nname: %cn%n%B' origin/main..HEAD
+  git -c core.quotePath=false log -p --cc --root --text --no-renames --format= --no-color --no-ext-diff --no-textconv origin/main..HEAD \
+    | rg -a --no-config '^([ +]*[+]|diff --git |diff --cc )'
+} | jq -Rs '{to: "github:<owner>/<repo>", text: .}' | board --personal call boundary.check --stdin
+```
+
 When the hook or the check refuses, fix the text it names. When the check
 cannot run, do not push; stop and report it. Nothing checks gh's text yet, so
 before each `gh` command that sends text to GitHub, such as

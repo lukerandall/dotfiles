@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Use when writing a PR body, including after `changes.pr` drafts one."
+description: "Use when writing a PR body."
 metadata:
   credits:
     skill: show-me
@@ -9,13 +9,9 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-For a change in Board, `board -C <board> call changes.pr --path /changes/<name>`
-writes the body to `/changes/<name>/pr.md`. It already holds the outcome, Why,
-Out of scope, What the tests prove and do not prove, Review, the records under
-Evidence and `Closes`. Add the sections below to that file and keep what
-`changes.pr` wrote. Running `changes.pr` again replaces `pr.md`, so add them
-after its last run. For a repository that no board mounts, the body is these
-sections alone.
+Open the body with the outcome in one or two sentences. For a change in Board,
+take the outcome, the reason and what the tests prove from its plan, and
+describe board records in words. Then write these sections.
 
 ```markdown
 ## Summary
@@ -41,10 +37,6 @@ sections alone.
 
 <optional: potential ramifications of merge>
 ```
-
-Put Summary directly under the opening outcome. In `pr.md`, put the
-before-and-after lines at the top of its Evidence section, above the record
-list, and put Size and Merge Danger after Review.
 
 ## Sections
 

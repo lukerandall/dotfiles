@@ -18,7 +18,7 @@ Every map and ticket is a task, so it has a **name**: its title. In everything t
 
 ## The Map
 
-The map is a project task in the board (`kind: project`), the canonical artifact. Its tickets are child tasks of the map, and each answer is a `plans/decision/v1` record. Run every `board` command from the repository the effort is about, so the tasks go to the notes repo it routes to, and use the repository's name as `<project>` for decisions. The `tasks` and `plans` skills describe the commands.
+The map is a root task in the board, whose `context` names the project or record the effort belongs to; it is the canonical artifact. Its tickets are child tasks of the map, and each answer is a `plans/decision/v1` record. Run every `board` command from the repository the effort is about, so the tasks go to the notes repo it routes to. The `tasks` and `plans` skills describe the commands. Run `board -C <board> tasks sync` at the start of a session and after you write the map or its tickets, because no other tasks command fetches or pushes the notes repo.
 
 The map is an **index**, not a store. It lists the decisions made and points at the decision records that hold their detail; a decision lives in exactly one place, its record, so the map never restates it, only gists it and gives its path.
 
@@ -112,10 +112,10 @@ User invokes with a loose idea.
 
 1. **Name the destination.** Call the Skill tool twice, for "grilling" and "domain-modeling", to pin down what this map is finding its way to: the spec, decision, or change. The destination fixes the scope, so it's settled first.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. **If this surfaces no fog** (the way to the destination is already clear, the whole journey small enough for one session), you don't need a map. Stop and ask the user how they'd like to proceed.
-3. **Create the map**: `board -C <board> tasks add --kind project --title '<destination in a few words>' --text '<map body>'`, with Destination and Notes filled in, Decisions-so-far empty, and the fog sketched into **Not yet specified**. Note the path it prints.
+3. **Create the map**: `board -C <board> tasks add --context <record> --title '<destination in a few words>' --text '<map body>'`, with Destination and Notes filled in, Decisions-so-far empty, and the fog sketched into **Not yet specified**. Note the path it prints.
 4. **Create the tickets you can specify now** as child tasks of the map, blockers first, so each ticket's `after` can name the tickets that block it. Pass each as JSON on stdin, because `after` goes on stdin and a flag makes `tasks.add` ignore stdin:
 
-       echo '{"title": "<ticket title>", "parent": "<map path>", "text": "<ticket body>", "after": ["<blocking ticket path>"]}' | board -C <board> tasks add
+       echo '{"title": "<ticket title>", "context": ["<record>"], "parent": "<map path>", "text": "<ticket body>", "after": ["<blocking ticket path>"]}' | board -C <board> tasks add
 
    `parent` is the map's path as printed, and each `after` entry drops the mount prefix, as [Tickets](#tickets) says. `after` sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
 
@@ -132,7 +132,7 @@ User invokes with a map (its task path or title). A ticket is **optional**: with
 1. Load the **map**: `board -C <board> get <map path>` for the low-res view, and `board -C <board> tasks tree --path <map path>` for its tickets, not every ticket body.
 2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order. **Claim it** with `tasks.claim` before any work.
 3. Resolve it. **Zoom as needed**: read the full body of any related ticket, and any decision the map lists, with `board -C <board> get <path>`; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
-4. Record the resolution: write the answer as a `plans/decision/v1`, as the `plans` skill describes, with the ticket's path and the map's path in `refs`, `{"person": "<the user>"}` in `by` when a human decided it, and any assets in `urls` or `refs`. Then finish the ticket with `board -C <board> tasks done --path <ticket>`, and **append a context pointer** (the ticket's title, the decision's path and a one-line gist) to the map's Decisions-so-far. A `task` ticket's decision records what was done and the facts later tickets depend on.
+4. Record the resolution: write the answer as a `plans/decision/v1`, as the `plans` skill describes, with the ticket's path and the map's path as `--refs`, `--person <the user>` when a human decided it, and any assets as `--urls` or further `--refs`. Then finish the ticket with `board -C <board> tasks done --path <ticket>`, and **append a context pointer** (the ticket's title, the decision's path and a one-line gist) to the map's Decisions-so-far. A `task` ticket's decision records what was done and the facts later tickets depend on.
 5. Add newly-surfaced tickets (blockers first, as in charting); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, edit those tickets or drop them.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the map and its tickets concurrently.

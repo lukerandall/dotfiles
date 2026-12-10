@@ -119,12 +119,10 @@ acli jira auth status
 
 - Describe behaviour, not implementation details in the commit message
 
-A change to a repository that a board mounts lands through the land phase of
-the changes flow (the `changes` skill). `changes.pr` writes the body to
-`/changes/<name>/pr.md`, and `board call github.push` and
-`board call github.pr-create` push the branch and open the pull request after
-the boundary check. Use the plain git steps below only for a repository that
-no board mounts:
+A change to a repository that a board mounts follows that board's workflow
+(the `workflow` skill), and each step's brief says when to push, open the pull
+request and merge. The pre-push hook and the gh wrapper check what you send;
+when one refuses, fix the text it names. The steps for any repository are:
 
 1. If your branch has fallen behind `main`, rebase it on `main` first.
 2. `git commit -m "message"` — commit with a behaviour-describing message.

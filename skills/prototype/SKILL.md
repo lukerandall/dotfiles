@@ -10,7 +10,7 @@ A prototype is **throwaway code that answers a question**. The question decides 
 ## Start it in Board
 
 When a board mounts the repository (the board the `work` skill names), add a task for the question with
-`board -C <board> tasks add --title '<question>' --parent <task>`.
+`board -C <board> tasks add --context <record> --title '<question>' --parent <task>`, where `--context` names the project or record the question belongs to, such as `/projects/<project>`.
 Start one builder with the question and this skill. The builder commits and pushes to the branch `proto/<name>` after every round, and edits nowhere else. A prototype never lands; it ends with a verdict (rule 6).
 
 ## Pick a branch

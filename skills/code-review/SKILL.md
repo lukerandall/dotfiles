@@ -10,7 +10,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
 
-When the work belongs to a Board change (`/changes/<name>` in the board that mounts the repository; `board -C <board> call changes.open` lists them), the change's plan is the spec and the report becomes review records attached to the change (step 6).
+When the work belongs to a Board change (`/changes/<name>` in the board that mounts the repository; `board -C <board> workflow list` lists them), the change's plan is the spec and the report becomes review records linked from the change (step 6).
 
 ## Process
 
@@ -26,7 +26,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 Look for the originating spec, in this order:
 
-1. The change's plan, when a change exists: `board -C <board> call changes.brief --path /changes/<name>` names its text in `plan`; read it with `board -C <board> get <plan>`.
+1. The change's plan, when a change exists: read it with `board -C <board> get /changes/<name>/plan.md`.
 2. Issue references in the commit messages (`#123`, `Closes #45`, etc.), fetched with `gh issue view <number>`.
 3. A path the user passed as an argument.
 4. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
@@ -89,19 +89,18 @@ board -C <board> put /reviews/<name>-standards-1/report --expect none < report.j
 ```
 
 - `range`: `<base>..<head>` as full commit ids, the merge base of the fixed point and `HEAD`, then `HEAD`. The range lets `review.covered` count the report.
-- `patch_ids`: required with `range`. List them oldest first with
-  `export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1; for c in $(git rev-list --reverse <base>..<head>); do git diff-tree -p --no-renames --no-ext-diff --no-textconv --full-index "$c" | git patch-id --verbatim; done | cut -d' ' -f1`.
+- `patch_ids`: required with `range`. The `review` skill gives the command that prints them.
 - `findings`: each with `severity` (`high`, `medium` or `low`), `text`, and `file` and `line` when it is about one place. A finding that breaks behaviour or a documented standard is `high`; a baseline smell is `low`.
 - `verdict`: `changes` when the axis has a high finding, otherwise `approve` or `comment`.
 - `by`: `{"program": "claude-code"}`.
 
-When a change exists, attach each report and set the head:
+When a change exists and you are not the agent on its `review` step, link each report:
 
 ```sh
-board -C <board> call changes.attach --path /changes/<name> --ref /reviews/<name>-standards-1/report --head <head>
+board -C <board> workflow next --change /changes/<name> --stay --link review-standards=/reviews/<name>-standards-1/report
 ```
 
-Then `board -C <board> call review.covered --change /changes/<name>` says whether the attached reports cover every commit from the merge base to the head. A report that asks for changes, or holds a high finding, covers nothing, so fix those findings and review again as round `<n>+1`.
+Then `board -C <board> review covered --checkout "$PWD" --base <base>` says whether the reports cover every commit from the merge base to the head. A report that asks for changes, or holds a high finding, covers nothing, so fix those findings and review again as round `<n>+1`.
 
 ## Why two axes
 

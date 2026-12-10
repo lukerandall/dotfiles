@@ -26,8 +26,8 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 5. File each candidate the user accepts in the board that mounts the repository, so the proposal outlives the session:
 
-- A rule that should hold for the repository's files from now on, such as a coding standard the reviewer enforces or a budget on a steering file, becomes a draft `controls/control/v1` under `/controls/<repo>/`, where `<repo>` is the repository's mount name. Show the user the draft record, with `requirement`, `purpose`, `applies_to` (mounted paths such as `/repos/<repo>/AGENTS.md`) or `paths` (patterns anchored at `repos/<repo>/`), and write it only once they agree: `board -C <board> put /controls/<repo>/<slug> --expect none`, the record on stdin. The `controls` skill's README.md gives every field.
-- Any other candidate, such as building a check, wiring a guardrail or adding a navigation pointer, becomes a task: `board -C <board> tasks add --title '<title>' --text '<the proposal and the session evidence for it>'`, run from the repository.
+- A rule that should hold for the repository's files from now on, such as a coding standard the reviewer enforces or a budget on a steering file, becomes a draft `rules/rule/v1` under `/rules/<repo>/`, where `<repo>` is the repository's mount name. Show the user the draft record, with `requirement`, `purpose`, `applies_to` (mounted paths such as `/repos/<repo>/AGENTS.md`) or `paths` (patterns anchored at `repos/<repo>/`), and write it only once they agree: `board -C <board> put /rules/<repo>/<slug> --expect none`, the record on stdin. The `rules` skill's README.md gives every field.
+- Any other candidate, such as building a check, wiring a guardrail or adding a navigation pointer, becomes a task: `board -C <board> tasks add --context /projects/<project> --title '<title>' --text '<the proposal and the session evidence for it>'`, run from the repository, then `board -C <board> tasks sync`.
 
 This step is done when every accepted candidate has a board path, and you have told the user each path.
 

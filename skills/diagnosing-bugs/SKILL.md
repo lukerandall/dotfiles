@@ -11,17 +11,15 @@ When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear me
 
 ## Before you start: find the task and start the change
 
-1. Run `board -C <board> tasks available` from the repository, then `board -C <board> tasks tree --root true`, as the `tasks` skill describes. When an open task already covers this bug, claim it with `tasks.claim --path <path> --session <your local_ id>`.
+1. Run `board -C <board> tasks sync`, then `board -C <board> tasks available`, from the repository, then `board -C <board> tasks tree --root true`, as the `tasks` skill describes. When an open task already covers this bug, claim it with `tasks.claim --path <path> --session <your local_ id>`.
 2. Check whether a board mounts the repository: `board -C <board> ls /repos` lists the mounts. When none does, skip to Phase 1, and commit the fix on a branch as the repository's own instructions say.
-3. When a board mounts it, every file this skill writes in the repository (the loop, debug logs, the regression test, the fix) goes through a change in its `build` phase. The board-changes write guard refuses Edit and Write there from any agent that was not started from that change's brief. If your own first message is a `board-brief:` line for a change about this bug, you are its builder: go on to Phase 1. Otherwise start the change on the `small` flow, whose first phase is `build`:
+3. When a board mounts it, the work goes through a change. If your first message begins with a `board-brief:` line for a change about this bug, go on to Phase 1. Otherwise start the change, after adding a task with `tasks.add --context /projects/<project>`, naming the project the repository belongs to, when step 1 found none:
 
-       board -C <board> changes start --mount /repos/<name> --title '<title>' --flow small --task <task path from step 1>
+       board -C <board> workflow start --task <task path> --workflow /workflows/change
 
-   Leave out `--task` when no task covers the bug, and `changes.start` adds one. Then start one builder from `board -C <board> changes brief --path /changes/<name>`, its first message beginning with the brief's `brief_line`, as the `changes` skill describes, and hand it this skill and the bug. The builder works Phases 1 to 6, follows `board -C <board> changes next --path /changes/<name>`, and writes the change's plan with `changes.plan` once Phase 3 shows which files the fix touches. Until that plan exists the brief names no controls, so before the builder first edits a repository file it runs `board call controls.for-path --path <file>` and follows what it returns. When `changes next` says the change needs the development flow, follow its remedy.
+   Give the output of `board -C <board> workflow brief --change /changes/<name>` to a fresh agent, with this skill and the bug. Phases 1 to 4 are the change's `plan` step: the loop and the debug logs stay in the agent's own worktree, and the plan names the hypothesis that turned out correct. Phases 5 and 6 are its `build` step. Before an agent first edits a repository file, it runs `board -C <board> rules for-path --path /repos/<name>/<file>` and follows what it returns.
 
-   When `changes.start` is refused with `changes::wip::full`, follow the `changes` skill's handling of that refusal.
-
-This step is done when you are the builder of a change in `build`, or know that no board mounts the repository.
+This step is done when you hold the brief of a change about this bug, or know that no board mounts the repository.
 
 ### The user checkpoints
 
@@ -133,7 +131,7 @@ Tool preference:
 
 ## Phase 5: Fix + regression test
 
-When the repository is mounted, the regression test and the fix below are the change's build: commit them, record the head with `board -C <board> changes attach --path /changes/<name> --head <sha>`, and put the hypothesis that turned out correct in the change's plan.
+When the repository is mounted, the regression test and the fix below are the change's `build` step: commit them and end the step as its brief says.
 
 Write the regression test **before the fix**, but only if there is a **correct seam** for it.
 

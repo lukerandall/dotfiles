@@ -121,8 +121,12 @@ acli jira auth status
 
 A change to a repository that a board mounts follows that board's workflow
 (the `workflow` skill), and each step's brief says when to push, open the pull
-request and merge. The pre-push hook and the gh wrapper check what you send;
-when one refuses, fix the text it names. The steps for any repository are:
+request and merge. The pre-push hook checks each push against the boundaries
+in the personal board; when it refuses, fix the text it names. Nothing checks
+gh's text yet, so before each `gh` command that sends text to GitHub, such as
+`gh pr create`, `gh pr comment` or `gh issue create`, run
+`board --personal call boundary.check --to github:<owner>/<repo> --text '<text>'`
+over that text and fix what it names. The steps for any repository are:
 
 1. If your branch has fallen behind `main`, rebase it on `main` first.
 2. `git commit -m "message"` — commit with a behaviour-describing message.

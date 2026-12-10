@@ -121,9 +121,17 @@ acli jira auth status
 
 A change to a repository that a board mounts follows that board's workflow
 (the `workflow` skill), and each step's brief says when to push, open the pull
-request and merge. The pre-push hook checks each push against the boundaries
-in the personal board; when it refuses, fix the text it names. Nothing checks
-gh's text yet, so before each `gh` command that sends text to GitHub, such as
+request and merge. Board's pre-push hook checks each push against the
+boundaries in the personal board, but only on a Mac where it is installed.
+Before you push, check it in the checkout: `git config core.hooksPath` prints
+the full path of `~/.config/board/hooks` and `git hook list pre-push` prints
+`hook from hookdir`, or `git hook list pre-push` lists `board-boundary`. If
+not, check what the push sends by hand and say in your report that the hook
+was missing:
+`git log -p --format=%B origin/main..HEAD | jq -Rs '{to: "github:<owner>/<repo>", text: .}' | board --personal call boundary.check --stdin`.
+When the hook or the check refuses, fix the text it names. When the check
+cannot run, do not push; stop and report it. Nothing checks gh's text yet, so
+before each `gh` command that sends text to GitHub, such as
 `gh pr create`, `gh pr comment` or `gh issue create`, run
 `board --personal call boundary.check --to github:<owner>/<repo> --text '<text>'`
 over that text and fix what it names. The steps for any repository are:

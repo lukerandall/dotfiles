@@ -11,9 +11,9 @@ Its job:
 2. Write the findings to a single Markdown file, citing each claim's source.
 3. Save it where the repo already keeps such notes; match the existing convention, and if there is none, put it somewhere sensible and say where.
 
-When the research serves a Board change (`/changes/<name>` in the board the `work` skill names for the repository), the findings must reach the change's builders through the plan:
+When the research serves a Board change (`/changes/<name>` in the board the `work` skill names for the repository), the findings must reach the change's builders:
 
 4. Write the findings into that board with `board -C <board> put /changes/<name>/research-<slug>.md --file < findings.md`.
-5. Add the path to the plan's `uses`. Read the current plan record (the change's `plan`, from `board -C <board> get /changes/<name>`) and its text (the record's `text` path), then run `board -C <board> call changes.plan` with `{"path": "/changes/<name>", "text": <the plan text>, "paths": <its paths>, "uses": <its uses plus the findings' path>}` on stdin. The documents in `uses` may hold at most 3,000 words in all, so keep the findings short.
+5. Link the path from the change with `board -C <board> workflow next --change /changes/<name> --stay --link research=<path>`, so every later brief lists it. Keep the findings short.
 
-When no change exists but the findings concern a topic that has a record at `/topics/<slug>` in the board, write the findings to `/research/<slug>.md` in that board with `board -C <board> put /research/<slug>.md --file < findings.md`, and add that path to the topic's `refs` with `board -C <board> put /topics/<slug>`.
+When no change exists but the findings concern a project in the board, write them with `board -C <board> put /projects/<project>/research/<slug>-<yyyymmdd>.md --file < findings.md`.

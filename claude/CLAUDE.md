@@ -119,12 +119,30 @@ acli jira auth status
 
 - Describe behaviour, not implementation details in the commit message
 
-A change to a repository that a board mounts lands through the land phase of
-the changes flow (the `changes` skill). `changes.pr` writes the body to
-`/changes/<name>/pr.md`, and `board call github.push` and
-`board call github.pr-create` push the branch and open the pull request after
-the boundary check. Use the plain git steps below only for a repository that
-no board mounts:
+A change to a repository that a board mounts follows that board's workflow
+(the `workflow` skill), and each step's brief says when to push, open the pull
+request and merge. Board's pre-push hook checks each push against the
+boundaries in the personal board, but only on a Mac where it is installed.
+Before you push, check it in the checkout: `git config core.hooksPath` prints
+the full path of `~/.config/board/hooks` and `git hook list pre-push` prints
+`hook from hookdir`, or `git hook list pre-push` lists `board-boundary`. If
+not, run this check by hand in the checkout, which sends what the hook sends,
+and say in your report that the hook was missing:
+
+```sh
+{ printf 'branch: %s\n' "$(git branch --show-current)"
+  git log --format='email: %ae%nemail: %ce%nname: %an%nname: %cn%n%B' origin/main..HEAD
+  git -c core.quotePath=false log -p --cc --root --text --no-renames --format= --no-color --no-ext-diff --no-textconv origin/main..HEAD \
+    | rg -a --no-config '^([ +]*[+]|diff --git |diff --cc )'
+} | jq -Rs '{to: "github:<owner>/<repo>", text: .}' | board --personal call boundary.check --stdin
+```
+
+When the hook or the check refuses, fix the text it names. When the check
+cannot run, do not push; stop and report it. Nothing checks gh's text yet, so
+before each `gh` command that sends text to GitHub, such as
+`gh pr create`, `gh pr comment` or `gh issue create`, run
+`board --personal call boundary.check --to github:<owner>/<repo> --text '<text>'`
+over that text and fix what it names. The steps for any repository are:
 
 1. If your branch has fallen behind `main`, rebase it on `main` first.
 2. `git commit -m "message"` — commit with a behaviour-describing message.

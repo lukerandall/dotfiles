@@ -269,6 +269,22 @@ pre code.plain{padding:0 16px}
 .hbar .track .rest{background:var(--line)}
 .hbar .v s{color:var(--muted);margin-right:3px}
 .hbar .v b.new{color:var(--accent)}
+.rgrid{margin:6px 0 16px;border-top:2px solid var(--ink)}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 20px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.rrow .subj{font:600 17px/1.4 var(--mono);color:var(--ink)}
+.rrow .subj small{display:block;font:400 14px/1.4 var(--mono);color:var(--muted)}
+.cell{min-width:0;font-size:15px;line-height:1.45;color:var(--muted)}
+.cell b{display:block;font-size:17px;line-height:1.3}
+.cell .rl{font:500 14px/1.4 var(--mono);color:var(--muted)}
+.cell.met b{color:var(--good)}
+.cell.miss b{color:var(--bad)}
+.cell.unk b{color:var(--muted);font-weight:500}
+.rhead{display:none}
+@media (min-width:760px){
+  .rrow{grid-template-columns:136px repeat(3,minmax(0,1fr))}
+  .rhead{display:grid;padding:8px 0;font:500 14px/1.4 var(--mono);color:var(--muted)}
+  .cell .rl{display:none}
+}
 .mode{display:inline-block;font:500 14px/1 var(--mono);color:var(--muted);border:1.5px dashed var(--line);border-radius:5px;padding:5px 9px;margin-top:12px}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);color:var(--muted);font-size:15.5px}
 footer p{margin:0 0 6px;max-width:52em}
@@ -422,6 +438,24 @@ footer p{margin:0 0 6px;max-width:52em}
       <div class="hbar"><span>store</span><span class="track"><span class="kept" style="width:100%"></span></span><span class="v"><b>4</b> pass, 0 fail</span></div>
     </div>
     <figcaption>A stacked bar is HTML. Ink is what held, the accent is the segment that moved, grey is what still fails, and the empty track is what was not run. The old value stays beside the new one, struck through.</figcaption>
+  </figure>
+  <figure>
+    <div class="rgrid">
+      <div class="rrow rhead"><span>step</span><span>SIZE-1 limit</span><span>SIZE-2 format</span><span>SIZE-3 timing</span></div>
+      <div class="rrow">
+        <div class="subj">check_size<small>a1b2c3d</small></div>
+        <div class="cell met"><span class="rl">SIZE-1</span><b>met</b>Refuses an upload over the limit. <code>check.rs:41</code></div>
+        <div class="cell miss"><span class="rl">SIZE-2</span><b>not met</b>Accepts every format. <code>check.rs:77</code></div>
+        <div class="cell"><span class="rl">SIZE-3</span><b>part</b>Times the check and logs no result.</div>
+      </div>
+      <div class="rrow">
+        <div class="subj">resize<small>d4e5f6a</small></div>
+        <div class="cell met"><span class="rl">SIZE-1</span><b>met</b>Reads the limit from the same setting.</div>
+        <div class="cell met"><span class="rl">SIZE-2</span><b>met</b>Keeps the source format.</div>
+        <div class="cell unk"><span class="rl">SIZE-3</span><b>not checked</b>No run covered it.</div>
+      </div>
+    </div>
+    <figcaption>A grid of subjects by rules. Each cell holds one status word, one line that says why, and the place in the code. Below 760px the rows stack and each cell shows its rule's ID.</figcaption>
   </figure>
   <div class="stats">
     <div class="stat"><b>1,204</b><span>what the number counts</span></div>

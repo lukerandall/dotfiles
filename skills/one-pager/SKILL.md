@@ -28,6 +28,8 @@ A one-pager the owner has already accepted for the same project is the best refe
    - Recompute the value from the repository at the named commit, with `git show <commit>:<path>` and a count.
    - Read the value in the tool's saved report or the record, and confirm the commit it names exists. Prefer a value that two records state independently.
 
+   A row with no commit says why: "repository does not exist yet", or "the owner's brief of <date>" for a fact the owner stated. Cite a record by its path inside its records repository, never by a path on your machine, because a local path can hold a name from another context.
+
    A behaviour you read in the code and did not run gets "read in the code, not run" in its row, and your reply names it. A figure taken from traces or samples says in its row which environments the samples come from, and the page calls it "production" only when every sample is from production. A figure whose only source is your own arithmetic over two records is an estimate: print it only when a record states it, or mark it "proposed".
 
    Find the evals that decide whether the work succeeded, and give each one a row. Look in this order:
@@ -67,6 +69,7 @@ The Evals section is on every one-pager by default. It lists the evals that deci
 - A result that does not exist reads "not yet run", with what has to happen before it can run. The cell stays on the page. When the baseline is the only measurement, the baseline cell holds it and the latest cell reads "not yet run".
 - An eval made of several counts reads as "2 of 5 at zero", with the counts in `sources.tsv`.
 - A result measured on a build host or a stand-in says so in its cell or in the bullet beside it. Keep it apart from a production figure, and give the production eval its own block even when it is "not yet run".
+- A baseline that spans several repositories has no single commit. Its cell points at the grid or the footer line that names each repository's commit.
 - When the records hold more than three evals, print the three that decide the outcome and name the record that lists the rest.
 - Section 7 may repeat an eval's headline figure as a big number. Every other figure stays in one place.
 
@@ -81,6 +84,7 @@ A one-pager written before the feature exists follows every rule here, with thes
 - The worked example in section 4 uses the real inputs the mechanism will take, as they are at a named commit. When the mechanism must reproduce something that exists today, show that real output and say the mechanism has to reproduce it.
 - Section 7 is titled "Baseline, <date>".
 - A measure no record defines, such as a line count you took now, is a proposed eval with a proposed target.
+- The page may show a file or a record that the feature will add. Its caption starts with "Proposed", and its row in `sources.tsv` reads "proposed by the page".
 
 To update the page once the feature has merged:
 
@@ -128,6 +132,8 @@ The request may change the form. It may name the audience, the length, sections 
 3. Pass the form's limits to the check: `scripts/check.sh --words <n> --sections <n> <page>`, with `--no-evals` when the form has no Evals section.
 4. When the owner has asked for the same type twice and accepted a page, save its form as `forms/<type>.md` from that page. A form file gives the reader's question, the sections with one line on each, the length budget, whether evals apply, and the `check.sh` options. Create no form file before the second request.
 
+A short one-pager is the first form to reach for when the audience has five minutes or the topic is one rule or one decision. It has six sections: purpose, concept, example, evals, results and next steps. Define each term where the concept section first uses it, and put the system's properties in the example's bullets. Check it with `scripts/check.sh --sections 6 --words 1100 <page>`.
+
 A deck is one HTML page whose sections are slides. Add `section{min-height:100vh}` to the page's styles, give each section one claim and one picture, and apply the word budget to the whole deck.
 
 ## Length budget
@@ -138,7 +144,7 @@ The audience's attention lasts about half of what a thorough page holds, so writ
 - No paragraph of prose. A section holds a heading, an optional lead of at most two sentences, and bullets, a pull quote, a code snippet, a table or a diagram.
 - At most four bullets in a list, and at most two sentences in a bullet.
 - At most two pull quotes on the page.
-- `check.sh` counts the visible words and leaves out `pre` and `code` text, so real names and snippets cost nothing. The budget is 1,450 by its count, and a good page has 1,050 to 1,350.
+- `check.sh` counts the visible words. It leaves out `pre` and `code` text, so real names and snippets cost nothing, and it leaves out elements that start hidden, so the other states of a control cost nothing. The budget is 1,450 by its count, and a good page has 1,050 to 1,350.
 
 ## Register
 
@@ -175,6 +181,7 @@ A drawing on a one-pager is a stylised technical representation: the real struct
   - One stroke family: 1.5 for boxes, 1.75 for edges, and 2.75 to 3.5 for the active path.
   - Spacing is generous: at least 32px between a tree's rows and 40px between a diagram's nodes.
 - **Bars are HTML.** Draw a bar, a waterfall or a grid of cells as HTML elements with percentage widths, and print each value as text beside its bar. A stacked bar uses the `.hbar` row: ink for what held, the accent for the segment that moved, and the old value struck through beside the new one. Keep SVG for node diagrams, where text is 19 units in a drawing 420 units wide, so it stays readable at 320px.
+- **A grid of subjects by rules.** The `.rgrid` rows show a status for each subject under each rule: one status word, one line that says why, and the place in the code. Green and red mark only the status word.
 - **Interaction only where it shows the mechanism.** Three forms are enough: buttons that rewrite the drawing in place, with one sentence that says what the selected rewrite does; a path that plays through a diagram; and a verdict as one word and one line that says why. Each state shows real behaviour. When one of the changes has no place in the picture, say so in one sentence beside the controls, such as "the fourth change acts once at start, so the timeline has no button for it".
 - **No dense small print.** A chart of thousands of dots and a cramped diagram are hard on the eyes, however much data they hold. An infographic of how the mechanism works does more than a chart of the totals.
 

@@ -4,7 +4,8 @@
 # It checks the page's script with node, checks the page rules that text can
 # show, and renders the page in headless Chromium at 360, 700 and 1280 px in
 # light and dark. It prints one line per check and exits 1 when one fails.
-#   --words N     the word budget (default 1450). Text in pre and code is not counted.
+#   --words N     the word budget (default 1450). Text in pre and code, and in
+#                 elements that start hidden, is not counted.
 #   --sections N  the most sections the page may hold (default 8).
 #   --no-evals    the page's form has no Evals section.
 # Set CHROMIUM to the browser binary when the script does not find one.
@@ -66,8 +67,24 @@ sections=$(grep -c '<section' "$page")
 if [ "$evals" -eq 0 ]; then pass "no Evals section is expected"; else has 'id="evals"' && pass "Evals section" || fail "no section with id=evals"; fi
 
 # 3. Register. Each match is a line to rewrite or to defend.
-# The visible text, without styles, scripts, pre blocks and inline code.
-text() { perl -0pe 's/<style\b.*?<\/style>//gs; s/<script\b.*?<\/script>//gs; s/<pre\b.*?<\/pre>/ /gs; s/<code\b.*?<\/code>/ /gs; s/<[^>]*>/ /g' "$page"; }
+# The visible text, without styles, scripts, pre blocks, inline code and
+# elements that start hidden (the hidden attribute or a class named hidden).
+text() {
+  perl -0ne '
+    s/<style\b.*?<\/style>//gs; s/<script\b.*?<\/script>//gs; s/<!--.*?-->//gs;
+    s/<pre\b.*?<\/pre>/ /gs; s/<code\b.*?<\/code>/ /gs;
+    my $skip = 0; my $out = "";
+    for my $tok (split /(<[^>]*>)/) {
+      if ($tok =~ /^<\s*(\/?)\s*([a-zA-Z][\w-]*)([^>]*)>$/) {
+        my ($close, $tag, $rest) = ($1, lc $2, $3);
+        my $void = $rest =~ /\/\s*$/ || $tag =~ /^(br|hr|img|input|meta|link|wbr|col|source)$/;
+        if ($skip) { $skip += $close ? -1 : ($void ? 0 : 1); }
+        elsif (!$close && !$void && ($rest =~ /\shidden(\s|=|$)/ || $rest =~ /class="[^"]*(^|[\s"])hidden(\s|")/ || $rest =~ /class="([^"]*\s)?hidden(\s[^"]*)?"/)) { $skip = 1; }
+        $out .= " ";
+      } elsif (!$skip) { $out .= $tok; }
+    }
+    print $out;' "$page"
+}
 banned='not just|not only|isn.t just|more than just|rather than|instead of|game.chang|seamless|powerful|unlock|leverag|robust|magic|simply|supercharg|revolution|cutting.edge|state.of.the.art|deep dive|at its core|the key insight|imagine |(^|[^a-z])let.s |in short|in other words|(^|[^a-z])enter |spoiler|turns out'
 if text | grep -Ein -- "$banned" > "$out/register.txt"; then warn "register: $(wc -l < "$out/register.txt" | tr -d ' ') lines to read again, in $out/register.txt"; else pass "no banned phrase"; fi
 text | grep -En '[A-Za-z][^.?!]*\?( |$)' | awk 'NF > 6' > "$out/questions.txt"

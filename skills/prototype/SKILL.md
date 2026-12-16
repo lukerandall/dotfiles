@@ -9,9 +9,9 @@ A prototype is **throwaway code that answers a question**. The question decides 
 
 ## Start it in Board
 
-When a board mounts the repository (the board the `work` skill names), start the prototype with
-`board -C <board> call changes.prototype --mount /repos/<name> --question '<question>' --parent <task>`.
-It adds a task under `<task>`, writes a change in build on the branch `proto/<name>`, and returns a brief. Start one builder whose first message begins with the brief's `brief_line`, then the brief. The builder commits and pushes to `proto/<name>` after every round, and edits nowhere else. A prototype never lands; it ends with a verdict (rule 6).
+When a board mounts the repository (the board the `work` skill names), add a task for the question with
+`board -C <board> tasks add --context <record> --title '<question>' --parent <task>`, where `--context` names the project or record the question belongs to, such as `/projects/<project>`.
+Start one builder with the question and this skill. The builder commits and pushes to the branch `proto/<name>` after every round, and edits nowhere else. A prototype never lands; it ends with a verdict (rule 6).
 
 ## Pick a branch
 
@@ -29,6 +29,4 @@ The two branches produce very different artifacts, so getting this wrong wastes 
 3. **No persistence by default.** State lives in memory. Persistence is the thing the prototype is _checking_, not something it should depend on. If the question explicitly involves a database, hit a scratch DB or a local file with a clear "PROTOTYPE, wipe me" name.
 4. **Skip the polish.** No tests, no error handling beyond what makes the prototype _runnable_, no abstractions. The point is to learn something fast.
 5. **Surface the state.** After every action (logic) or on every variant switch (UI), print or render the full relevant state so the user can see what changed.
-6. **Capture it when done.** Ask the user for the verdict in one sentence and the artifact version it means, then record it with
-   `board -C <board> call changes.verdict --path /changes/<name> --state settled --verdict '<sentence>' --artifact <url>`.
-   The verdict ends the prototype and its task, and `proto/<name>` keeps the prototype as a **primary source**. Record `--state abandoned` only when the user says so. Fold the validated decision into the real code through a new change (`changes.start`), so the main branch keeps only the validated decision. When no board mounts the repository, commit the prototype to a throwaway branch out of main instead, and record the verdict and the question it settled in the implementation issue.
+6. **Capture it when done.** Ask the user for the verdict in one sentence and the artifact version it means, then record it as a `plans/decision/v1`, as the `plans` skill says, with the artifact's URL in `urls`, and close the task with `tasks.done`. The branch `proto/<name>` keeps the prototype as a **primary source**. Drop the task with no verdict only when the user says so. Fold the validated decision into the real code through a new change (`workflow.start`), so the main branch keeps only the validated decision. When no board mounts the repository, commit the prototype to a throwaway branch out of main instead, and record the verdict and the question it settled in the implementation issue.

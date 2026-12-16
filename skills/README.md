@@ -34,7 +34,7 @@ here, never in `~/.agents/skills`, and never reinstall them with
 ## Board's skills
 
 Board ships a skill for each of its plugins, such as `tasks`, `plans`,
-`changes` and `controls`. `board skills install` writes them into
+`workflow` and `rules`. `board skills install` writes them into
 `~/.claude/skills`, which is the same folder as `~/.agents/skills`. Each of
 these folders holds a `.board-skill` file that names the Board version that
 wrote it. Run `board skills install` again after each upgrade of Board, and

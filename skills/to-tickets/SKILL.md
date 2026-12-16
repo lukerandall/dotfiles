@@ -59,17 +59,17 @@ Iterate until the user approves the breakdown.
 
 Publish the approved tickets:
 
-1. Add the project task that holds them. Its text is the plan in a few lines and a reference to its source:
+1. Add the root task that holds them. Its text is the plan in a few lines and a reference to its source, and `--context` names the project or record the plan belongs to, such as `/projects/<project>`:
 
-       board -C <board> tasks add --kind project --title '<plan title>' --text '<the plan and its source>'
+       board -C <board> tasks add --context <record> --title '<plan title>' --text '<the plan and its source>'
 
    When the source is an existing task, add `--parent <that task's path>` so the project sits under it. Note the path the call prints.
 2. Add one child task per ticket, in dependency order (blockers first), so each ticket's `after` can name the paths of the tasks that block it. Pass the ticket as JSON on stdin, because `after` goes on stdin and a flag makes `tasks.add` ignore stdin:
 
-       echo '{"title": "<ticket title>", "parent": "<project path>", "text": "<ticket body>", "after": ["<blocking task path>"]}' | board -C <board> tasks add
+       echo '{"title": "<ticket title>", "context": ["<record>"], "parent": "<project path>", "text": "<ticket body>", "after": ["<blocking task path>"]}' | board -C <board> tasks add
 
    `parent` takes the project's path exactly as `tasks.add` printed it, mount prefix included, such as `/repos/notes/tasks/<slug>.md`. Each `after` entry takes the blocking task's path in the task's own repo, `.md` included: drop the mount prefix from the printed path, so `/repos/notes/tasks/<slug>.md` becomes `/tasks/<slug>.md`. Leave out `after` for a ticket with no blockers. Use the ticket template below for `text`.
-3. Run `board -C <board> tasks tree --path <project path>` and check that every ticket is under the project and that each one's `blocked_by` matches the breakdown the user approved.
+3. Run `board -C <board> tasks sync`, so other machines see the tickets, then `board -C <board> tasks tree --path <project path>` and check that every ticket is under the project and that each one's `blocked_by` matches the breakdown the user approved.
 
 The **frontier** is every open child task whose `blocked_by` is empty. For a purely linear chain that means top to bottom. Leave the source task's status and text unchanged; the project's `parent` link is the only connection.
 

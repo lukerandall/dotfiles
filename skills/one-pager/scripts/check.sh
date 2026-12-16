@@ -121,7 +121,7 @@ fi
 if [ -z "$chrome" ]; then
   warn "no Chromium found, so the page was not rendered; open it at 360, 700 and 1280 px in both themes by hand"
 else
-  probe='<script>addEventListener("load",()=>{const w=innerWidth;const bad=[];document.querySelectorAll("body *").forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.right>w+1){let p=e,clip=false;while(p=p.parentElement){const o=getComputedStyle(p).overflowX;if(o==="auto"||o==="scroll"||o==="hidden"){clip=p!==document.body;if(clip)break}}if(!clip)bad.push(e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+(e.className&&e.className.baseVal===undefined?"."+String(e.className).split(" ")[0]:""))}});const small=[];document.querySelectorAll("button,input,select,a[href]").forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.height<43.5)small.push(e.tagName.toLowerCase()+":"+Math.round(r.height))});document.documentElement.setAttribute("data-check",JSON.stringify({w:w,sw:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight,bad:bad.slice(0,6),small:small.slice(0,6)}))})</script>'
+  probe='<script>addEventListener("load",()=>{const w=innerWidth;const bad=[];document.querySelectorAll("body *").forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.right>w+1){let p=e,clip=false;while(p=p.parentElement){const o=getComputedStyle(p).overflowX;if(o==="auto"||o==="scroll"||o==="hidden"){clip=p!==document.body;if(clip)break}}if(!clip)bad.push(e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+(e.className&&e.className.baseVal===undefined?"."+String(e.className).split(" ")[0]:""))}});const small=[];document.querySelectorAll("button,input,select,a[href]").forEach(e=>{const r=e.getBoundingClientRect();if(e.tagName==="A"&&getComputedStyle(e).display==="inline")return;if(r.width&&r.height<43.5)small.push(e.tagName.toLowerCase()+":"+Math.round(r.height))});document.documentElement.setAttribute("data-check",JSON.stringify({w:w,sw:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight,bad:bad.slice(0,6),small:small.slice(0,6)}))})</script>'
   # A long page is unreadable as one image, so the script renders it again in
   # tiles of 1,400 px. Each tile is the page shifted up by a negative margin.
   tiles() { # <html file> <name> <width> <height>
@@ -158,10 +158,15 @@ else
     cp "$page" "$copy"
     sel=$(printf '%s' "$CLICK" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g')
     printf '<pre id="demo-click" hidden>%s</pre><script>addEventListener("load",()=>{let n=0;document.getElementById("demo-click").textContent.split(",").forEach(s=>{const e=document.querySelector(s);if(e){e.click();n++}});document.documentElement.setAttribute("data-clicked",n)})</script>\n' "$sel" >> "$copy"
+    printf '%s\n' "$probe" >> "$copy"
     dom=$("$chrome" --headless --disable-gpu --hide-scrollbars --window-size=1280,900 --virtual-time-budget=4000 --dump-dom "file://$copy" 2>/dev/null)
     clicked=$(printf '%s' "$dom" | grep -o 'data-clicked="[0-9]*"' | head -1 | tr -dc 0-9)
     want=$(printf '%s' "$CLICK" | awk -F, '{print NF}')
     if [ "${clicked:-0}" = "$want" ]; then pass "clicked $clicked controls, $out/clicked-1280-tile*.png"; else fail "clicked ${clicked:-0} of $want controls: a selector matches nothing"; fi
+    info=$(printf '%s' "$dom" | grep -o 'data-check="[^"]*"' | head -1 | sed -e 's/data-check="//' -e 's/"$//' -e 's/&quot;/"/g')
+    sw=$(printf '%s' "$info" | sed -n 's/.*"sw":\([0-9]*\).*/\1/p')
+    bad=$(printf '%s' "$info" | sed -n 's/.*"bad":\[\([^]]*\)\].*/\1/p')
+    if [ "${sw:-0}" -gt 1280 ] || [ -n "$bad" ]; then fail "clicked 1280 px: content is wider than the page (scroll width $sw): $bad"; else pass "clicked 1280 px: no sideways overflow"; fi
     height=$(sed -n 's/.*"h":\([0-9]*\).*/\1/p' "$out/light-1280.height" 2>/dev/null)
     tiles "$copy" "$out/clicked-1280" 1280 "${height:-5000}"
   fi

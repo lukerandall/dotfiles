@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>TITLE: the mechanism, in the audience's domain</title>
+<title>The page's subject, as a noun phrase</title>
 <meta name="claude:search" content="Three or four plain sentences: what the page explains, to whom, the worked example, and the headline figures with their date.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -285,6 +285,44 @@ pre code.plain{padding:0 16px}
   .rhead{display:grid;padding:8px 0;font:500 14px/1.4 var(--mono);color:var(--muted)}
   .cell .rl{display:none}
 }
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.entry{border:1.5px solid var(--line);border-radius:9px;padding:9px 11px 8px;margin:0 0 10px;background:var(--panel)}
+.entry:last-child{margin-bottom:0}
+.entry .head{font:500 14.5px/1.3 var(--mono);color:var(--ink);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between}
+.entry .head span{font-family:var(--sans);color:var(--muted);font-weight:400}
+.entry .f{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:2px 0;font-size:15px}
+.entry .kind{color:var(--muted);font-size:15px}
+.entry .val,.entry .ref{font-family:var(--mono);font-size:14.5px;line-height:1.35;color:var(--ink);border:1.5px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--panel);overflow-wrap:anywhere}
+.entry .ref{background:var(--soft);border-color:transparent}
+.entry .arr{color:var(--muted)}
+.entry .how{flex:1 1 100%;font-size:15px;color:var(--muted)}
+.tl{margin:6px 0 12px}
+.tlrow{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;align-items:center;font-size:15.5px;padding:6px 0 4px}
+.tlrow .nm{font-family:var(--mono);font-size:14.5px;color:var(--ink);overflow-wrap:anywhere}
+.tlrow .v{color:var(--muted);line-height:1.3}
+.tlrow .v b{font-weight:600}
+.tlrow .track{position:relative;display:block;min-height:26px;border-left:3px solid var(--accent);min-width:0}
+.tlrow.axis .track{min-height:22px}
+.tlrow.axis .tick{white-space:nowrap;position:absolute;top:0;font-size:14px;color:var(--muted);transform:translateX(-50%)}
+.tlrow.axis .tick.end{transform:translateX(-100%)}
+.tlrow.axis .nm,.tlrow.sum .nm{font-family:var(--sans);font-size:15.5px;font-weight:600;color:var(--accent)}
+.tlrow.sum .v b{color:var(--accent)}
+.track .wait{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;background:var(--line)}
+.track .exc{position:absolute;top:50%;height:12px;margin-top:-6px;border:1.5px solid var(--ink);border-radius:6px;background:var(--panel)}
+.track .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink)}
+.track .ring{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:3px;border:2.5px solid var(--ink);background:var(--panel)}
+.track .span{position:absolute;left:0;top:50%;height:10px;margin-top:-5px;border-radius:0 5px 5px 0;background:var(--accent)}
+.track .span.open{background:var(--accent-soft);border:1.5px dashed var(--accent);border-left:0}
+@media (min-width:680px){
+  .tlrow{grid-template-columns:9.5em minmax(0,1fr) 13em;padding:0}
+  .tlrow .track{align-self:stretch;min-height:40px}
+  .tlrow.axis .track{min-height:26px}
+}
+.trees.even{grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.trees.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.facts dd{overflow-wrap:anywhere}
 .mode{display:inline-block;font:500 14px/1 var(--mono);color:var(--muted);border:1.5px dashed var(--line);border-radius:5px;padding:5px 9px;margin-top:12px}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);color:var(--muted);font-size:15.5px}
 footer p{margin:0 0 6px;max-width:52em}
@@ -296,7 +334,7 @@ footer p{margin:0 0 6px;max-width:52em}
 <!-- Budget: 8 sections, each readable in about 10 seconds. No paragraph longer than two sentences. -->
 
 <header>
-  <h1>Mechanism for domain</h1>
+  <h1>The page's subject, as a noun phrase</h1>
   <p class="lead">One sentence that defines the mechanism. One sentence that says where we apply it.</p>
   <p class="meta">system &middot; source of the figures, with its date</p>
   <!-- Only on a page written before the feature exists: -->
@@ -314,6 +352,7 @@ footer p{margin:0 0 6px;max-width:52em}
 </section>
 
 <!-- 2. The general concept as one structural picture. Left: the form the audience knows from code. Right: the same structure in our system. The caption labels any simplification. -->
+<!-- When the code block on the left is as wide as the structure on the right, use <div class="trees even">. For one record as a card, use .entry. For dates on a line, use the .tl timeline. primitives.html shows both. In a long dotted name, put <wbr> after each dot so it can wrap. -->
 <!-- For a grid of subjects by rules, use <div class="rgrid"> with one .rrow per subject and one .cell per rule, as primitives.html shows. It stacks below 760px, where each cell shows its own rule label. -->
 <!-- For bars, use <div class="hbars"> with one .hbar row per bar, as primitives.html shows: a label, a .track of segments with percentage widths, and the values as text. -->
 <!-- For a picture with three parts, such as "A, the mapping, B", use <div class="map"> with three .treebox figures in place of .trees. A code block without .r rows takes <pre><code class="plain">. -->
@@ -345,14 +384,14 @@ footer p{margin:0 0 6px;max-width:52em}
 
 <!-- 4. One worked or interactive example on the real system. Real names, real inputs, behaviour checked against the system. -->
 <section id="example">
-  <h2>Count and real name of the example</h2>
+  <h2>The example's real name and its count</h2>
   <p class="lead">What the reader selects and what the picture then shows.</p>
   <!-- .picker + .facts + .lab-verdict beside a diagram, or a .codeblock pair with .r.add / .r.del rows -->
 </section>
 
 <!-- 5. Why our system makes it possible. A .pair of small figures, then four bullets: three properties of our system, one bullet on what the mechanism needs that a system without them lacks. Never name the other system. -->
 <section id="why">
-  <h2>Why our system can do this</h2>
+  <h2>Properties of the system that the mechanism needs</h2>
   <ul>
     <li>Property, and the fact that shows it.</li>
   </ul>

@@ -285,6 +285,44 @@ pre code.plain{padding:0 16px}
   .rhead{display:grid;padding:8px 0;font:500 14px/1.4 var(--mono);color:var(--muted)}
   .cell .rl{display:none}
 }
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.entry{border:1.5px solid var(--line);border-radius:9px;padding:9px 11px 8px;margin:0 0 10px;background:var(--panel)}
+.entry:last-child{margin-bottom:0}
+.entry .head{font:500 14.5px/1.3 var(--mono);color:var(--ink);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between}
+.entry .head span{font-family:var(--sans);color:var(--muted);font-weight:400}
+.entry .f{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:2px 0;font-size:15px}
+.entry .kind{color:var(--muted);font-size:15px}
+.entry .val,.entry .ref{font-family:var(--mono);font-size:14.5px;line-height:1.35;color:var(--ink);border:1.5px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--panel);overflow-wrap:anywhere}
+.entry .ref{background:var(--soft);border-color:transparent}
+.entry .arr{color:var(--muted)}
+.entry .how{flex:1 1 100%;font-size:15px;color:var(--muted)}
+.tl{margin:6px 0 12px}
+.tlrow{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;align-items:center;font-size:15.5px;padding:6px 0 4px}
+.tlrow .nm{font-family:var(--mono);font-size:14.5px;color:var(--ink);overflow-wrap:anywhere}
+.tlrow .v{color:var(--muted);line-height:1.3}
+.tlrow .v b{font-weight:600}
+.tlrow .track{position:relative;display:block;min-height:26px;border-left:3px solid var(--accent);min-width:0}
+.tlrow.axis .track{min-height:22px}
+.tlrow.axis .tick{white-space:nowrap;position:absolute;top:0;font-size:14px;color:var(--muted);transform:translateX(-50%)}
+.tlrow.axis .tick.end{transform:translateX(-100%)}
+.tlrow.axis .nm,.tlrow.sum .nm{font-family:var(--sans);font-size:15.5px;font-weight:600;color:var(--accent)}
+.tlrow.sum .v b{color:var(--accent)}
+.track .wait{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;background:var(--line)}
+.track .exc{position:absolute;top:50%;height:12px;margin-top:-6px;border:1.5px solid var(--ink);border-radius:6px;background:var(--panel)}
+.track .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink)}
+.track .ring{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:3px;border:2.5px solid var(--ink);background:var(--panel)}
+.track .span{position:absolute;left:0;top:50%;height:10px;margin-top:-5px;border-radius:0 5px 5px 0;background:var(--accent)}
+.track .span.open{background:var(--accent-soft);border:1.5px dashed var(--accent);border-left:0}
+@media (min-width:680px){
+  .tlrow{grid-template-columns:9.5em minmax(0,1fr) 13em;padding:0}
+  .tlrow .track{align-self:stretch;min-height:40px}
+  .tlrow.axis .track{min-height:26px}
+}
+.trees.even{grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.trees.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.facts dd{overflow-wrap:anywhere}
 .mode{display:inline-block;font:500 14px/1 var(--mono);color:var(--muted);border:1.5px dashed var(--line);border-radius:5px;padding:5px 9px;margin-top:12px}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);color:var(--muted);font-size:15.5px}
 footer p{margin:0 0 6px;max-width:52em}
@@ -456,6 +494,21 @@ footer p{margin:0 0 6px;max-width:52em}
       </div>
     </div>
     <figcaption>A grid of subjects by rules. Each cell holds one status word, one line that says why, and the place in the code. Below 760px the rows stack and each cell shows its rule's ID.</figcaption>
+  </figure>
+  <figure>
+    <div class="entry">
+      <p class="head">[[exception]] <span>one record as a card</span></p>
+      <div class="f"><span class="kind">rule</span><span class="val">SIZE-2</span><span class="arr">&rarr;</span><span class="ref">check_size</span></div>
+      <div class="f"><span class="kind">until</span><span class="val">9 March</span><span class="how">The reason, in one line.</span></div>
+    </div>
+    <div class="tl" role="img" aria-label="A timeline of 30 days. The decision is at day 0. Three steps each have a mark on the day they met the rule.">
+      <div class="tlrow axis"><span class="nm">SIZE-2, day 0</span><span class="track"><span class="tick" style="left:50%">15</span><span class="tick end" style="left:100%">day 30</span></span><span class="v"></span></div>
+      <div class="tlrow"><span class="nm">resize</span><span class="track"><span class="wait" style="width:10%"></span><span class="dot" style="left:10%"></span></span><span class="v">met day 3</span></div>
+      <div class="tlrow"><span class="nm">check_size</span><span class="track"><span class="wait" style="width:20%"></span><span class="exc" style="left:20%;width:40%"></span><span class="dot" style="left:60%"></span></span><span class="v">exception days 6 to 18</span></div>
+      <div class="tlrow"><span class="nm">store</span><span class="track"><span class="wait" style="width:30%"></span><span class="ring" style="left:30%"></span></span><span class="v">not applicable day 9</span></div>
+      <div class="tlrow sum"><span class="nm">latency</span><span class="track"><span class="span" style="width:60%"></span></span><span class="v"><b>18 days</b> to the last step</span></div>
+    </div>
+    <figcaption>A record card and a timeline. The accent line is the decision. A dot is the day a subject met it, a square is a recorded position that needs no change, and a capsule is the span of an exception.</figcaption>
   </figure>
   <div class="stats">
     <div class="stat"><b>1,204</b><span>what the number counts</span></div>

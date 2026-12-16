@@ -30,7 +30,7 @@ A one-pager the owner has already accepted for the same project is the best refe
    - Recompute the value from the repository at the named commit, with `git show <commit>:<path>` and a count.
    - Read the value in the tool's saved report or the record, and confirm the commit it names exists. Prefer a value that two records state independently.
 
-   When the local checkout is behind the main branch, run the main branch's measuring script from a scratch copy, and record the script's commit in the row. When the named tool fails, run the test or count underneath it directly, give the failure its own row, and say on the page that the tool failed. A timing taken on a machine under other load says so beside the figure.
+   When the local checkout is behind the main branch, run the main branch's measuring script from a scratch copy, and record the script's commit in the row. When the named tool fails, run the test or count underneath it directly, give the failure its own row, and say on the page that the tool failed. A timing taken on a machine under other load says so beside the figure. A test file run outside its workspace is recorded as "run standalone". For a figure from a locally patched build, save the patch beside the page, name it in the row, and say on the page that the shipped tool does not print the figure.
 
    A row with no commit says why: "repository does not exist yet", or "the owner's brief of <date>" for a fact the owner stated. Cite a record by its path inside its records repository, never by a path on your machine, because a local path can hold a name from another context.
 
@@ -50,14 +50,14 @@ A one-pager the owner has already accepted for the same project is the best refe
    Check each example against the real system: the name exists at the commit, and the behaviour the page describes is what the tool reports. Leave out every figure and example that has no checked row, and list what you left out in your reply. Done when every number and every named thing you plan to print has a row.
 3. **Picture.** Choose the one structural picture that shows the mechanism at its most general level, and draw the form the audience knows from code beside the same structure in this system. A change to a document can be "one rewrite of a tree", drawn as an expression tree beside the document's tree. A latency fix can be "a chain of awaits", drawn as three lines of code beside the request's real waits. A simplification of the real implementation is fine when the caption says the drawing simplifies. A page that compares two mechanisms draws one panel for each over the same real object, and each caption names the side that mechanism holds fixed. Done when one sentence names the structure and both halves of the picture show it.
 4. **Outline.** Fill the eight sections of `skeleton.html` as one line each before writing any of them:
-   1. Purpose: the point as a pull quote, then three bullets. One bullet says what the result does not prove, and the last gives the headline figure with its date.
-   2. The general concept as the step 3 picture.
+   1. Purpose: the point as a pull quote, then three or four bullets. One bullet says what the result does not prove, and the last gives the headline figure with its date.
+   2. The general concept as the step 3 picture. One bullet under the picture says what the mechanism does not cover, and a second may relate it to neighbouring mechanisms.
    3. Definitions in one compact block of at most four terms, then the one rule that ties the terms to this system.
-   4. One interactive or worked example on the real system. Three forms work: a picker of real cases that plays each through a diagram, the real object at each commit of its history with the lines each change removed, and a real before-and-after pair. Show at most 25 rows of a real list, and say how many the list holds. An example on a version that has since been retired is allowed when you replayed it by hand: label it with the replay's date and commit.
+   4. One interactive or worked example on the real system. Three forms work: a picker of real cases that plays each through a diagram, the real object at each commit of its history with the lines each change removed, and a real before-and-after pair. Show at most 25 rows of a real list, and say how many the list holds. When the example the owner named has nothing to highlight, pick a real object that does, and say in your reply that the example changed. An example on a version that has since been retired is allowed when you replayed it by hand: label it with the replay's date and commit.
    5. Why this system makes it possible: three properties of the system, each with the fact that shows it, and one bullet that says what the mechanism needs and a system without those properties lacks. Never name another system.
    6. Evals: at most three evals, each with what it measures, how it is run, its baseline, its target and its latest result. The Evals section below gives the rules.
    7. Results: at most four big numbers or one before-and-after table, one breakdown, and what moved the figure. Before the feature, the section is titled "Baseline" and holds only what was measured now.
-   8. Next steps: three bullets, which name the open question and what is not measured.
+   8. Next steps: three or four bullets, which name the open question and what is not measured.
 
    The footer gives the idea's origin in one line and one line that names the source of every figure with its date. The origin line names who set the idea out and when only where you can cite the publication. Otherwise it gives the pattern's usual name and two tools that apply it elsewhere. Check that the cited pattern describes what this system does, as well as that the publication exists: a real citation of a neighbouring mechanism misleads. The line holds at most two citations, and further prior art goes in `sources.tsv` rows marked "prior art". A page that may name no tool gives the pattern's usual name and two kinds of tool, such as "a linter's rule set and its inline exemptions".
 5. **Write.** Fill the sections in the register below. Cut until the page meets the length budget.
@@ -151,7 +151,8 @@ The audience's attention lasts about half of what a thorough page holds, so writ
 - No paragraph of prose. A section holds a heading, an optional lead of at most two sentences, and bullets, a pull quote, a code snippet, a table or a diagram.
 - At most four bullets in a list, and at most two sentences in a bullet.
 - At most two pull quotes on the page.
-- `check.sh` counts the visible words. It leaves out `pre` and `code` text, so real names and snippets cost nothing, and it leaves out elements that start hidden, so the other states of a control cost nothing. The budget is 1,450 by its count, and a good page has 1,050 to 1,350.
+- `check.sh` counts the visible words. It leaves out `pre` and `code` text, so real names and snippets cost nothing, and it leaves out elements that start hidden, so the other states of a control cost nothing. The budget is 1,450 by its count, and a good page has 1,050 to 1,350. When the owner allowed a page to run long, pass the agreed limit as `--words <n>` and say so in your reply.
+- `check.sh` also lists each list of more than four bullets, each lead of more than two sentences, and each heading that starts with Why, How, What or Where, so you can check it against the title rule.
 
 ## Register
 

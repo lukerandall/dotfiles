@@ -94,6 +94,15 @@ words=$(text | wc -w | tr -d ' ')
 long=$(sed -e '/<style>/,/<\/style>/d' -e '/<script>/,/<\/script>/d' "$page" | grep -E '<(p|li|dd)[ >]' | sed 's/<[^>]*>//g' | awk '{ if (NF > 45) n++ } END { print n+0 }')
 [ "$long" -eq 0 ] && pass "no block over 45 words" || warn "$long paragraphs or bullets run over 45 words"
 
+# 3a. Lists, leads and headings to read again.
+shape=$(perl -0ne '
+  s/<style\b.*?<\/style>//gs; s/<script\b.*?<\/script>//gs; s/<!--.*?-->//gs;
+  while (/<ul>(.*?)<\/ul>/gs) { my $l = $1; next if $l =~ /class="row/; my $n = () = $l =~ /<li\b/g; print "a list has $n bullets\n" if $n > 4; }
+  while (/<p class="lead">(.*?)<\/p>/gs) { my $s = $1; $s =~ s/<[^>]*>//g; my $n = () = $s =~ /[.!?](?=\s+[A-Z]|\s*$)/g; print "a lead has $n sentences: " . substr($s, 0, 50) . "\n" if $n > 2; }
+  while (/<h[12][^>]*>(.*?)<\/h[12]>/gs) { my $s = $1; $s =~ s/<[^>]*>//g; print "heading to check against the title rule: $s\n" if $s =~ /^\s*(Why|How|What|Where)\b/; }
+' "$page")
+if [ -n "$shape" ]; then printf '%s\n' "$shape" | while IFS= read -r line; do warn "$line"; done; else pass "lists, leads and headings"; fi
+
 # 3b. Names from another context. NAMES='alpha,beta' fails the page when it or
 # the sources.tsv beside it holds one of the names, in any letter case.
 if [ -n "${NAMES:-}" ]; then

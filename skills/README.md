@@ -47,14 +47,9 @@ Some skills live in the Board repository's `skills/` folder, such as `work`,
 `~/.agents/skills/<name>` to `~/Code/board/skills/<name>`, so it changes when
 that checkout changes.
 
-## vq skills
-
-The vq skills, such as `vq` and `vq-task`, live in `~/.skills`. Each one is a
-symlink from `~/.agents/skills/<name>` to `~/.skills/<name>`.
-
 ## Other skills
 
-A few tools install their own skill, such as `deadband`, `mxv`, `starmap` and
-`soundcheck`; the skill's frontmatter names the tool and its version under
+A few tools install their own skill, such as `deadband`, `mxv` and
+`starmap`; the skill's frontmatter names the tool and its version under
 `metadata`. The AWS skills hold a `.aws-skill-metadata` file. Update these
 skills through the tool that installed them.

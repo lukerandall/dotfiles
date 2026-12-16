@@ -108,7 +108,7 @@ A one-pager about a process or a pattern that belongs to no single system follow
 - The page names no organisation, product, repository or tool. Every name in a drawing or a code block is a placeholder, and the caption or the lead calls it illustrative. The fidelity rule still holds for structure: draw the shape a real system has, with the names replaced.
 - Study at least two real systems that use the pattern before drawing it, and take the richer structure. `sources.tsv` records what you studied as "a mapping file in a private repository", with the date, and names none of it.
 - The Evals section lists the measures the pattern is designed to produce, each marked "proposed" or "not yet run". Print a real aggregate only when the owner agreed that it may leave its context, and print it without a name.
-- Section 7 is titled "What one run reports" and shows the shape of a result with placeholder values, labelled illustrative.
+- Section 7 is titled "Output of one run" and shows the shape of a result with placeholder values, labelled illustrative.
 - Section 5 says what an organisation needs for the pattern to work, in place of the properties of one system.
 
 ## Collections

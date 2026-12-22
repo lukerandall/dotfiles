@@ -11,9 +11,9 @@ When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear me
 
 ## Before you start: find the task and start the change
 
-1. Run `board -C <board> tasks sync`, then `board -C <board> tasks available`, from the repository, then `board -C <board> tasks tree --root true`, as the `tasks` skill describes. When an open task already covers this bug, claim it with `tasks.claim --path <path> --session <your local_ id>`.
+1. Run `board -C <board> tasks sync`, then `board -C <board> tasks available`, from the repository, then `board -C <board> tasks tree --root true`, as the `tasks` skill describes. When an open task already covers this bug, claim it with `board -C <board> tasks claim --path <path> --session <your local_ id>`.
 2. Check whether a board mounts the repository: `board -C <board> ls /repos` lists the mounts. When none does, skip to Phase 1, and commit the fix on a branch as the repository's own instructions say.
-3. When a board mounts it, the work goes through a change. If your first message begins with a `board-brief:` line for a change about this bug, go on to Phase 1. Otherwise start the change, after adding a task with `tasks.add --context /projects/<project>`, naming the project the repository belongs to, when step 1 found none:
+3. When a board mounts it, the work goes through a change. If your first message begins with a `board-brief:` line for a change about this bug, go on to Phase 1. Otherwise start the change, after adding a task with `board -C <board> tasks add --title '<the bug>' --context /projects/<project>`, naming the project the repository belongs to, when step 1 found none:
 
        board -C <board> workflow start --task <task path> --workflow /workflows/change
 

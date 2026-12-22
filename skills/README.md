@@ -23,7 +23,7 @@ that ran it, so links made from a worktree break when the worktree is removed.
 
 These skills started as copies of skills from github.com/mattpocock/skills.
 Several have been changed to write board records (tasks, decisions, questions
-and controls) in place of GitHub issues or files in the repository. Edit them
+and rules) in place of GitHub issues or files in the repository. Edit them
 here, never in `~/.agents/skills`, and never reinstall them with
 `npx skills`, which would replace the edits.
 

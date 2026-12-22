@@ -23,7 +23,7 @@ that ran it, so links made from a worktree break when the worktree is removed.
 
 These skills started as copies of skills from github.com/mattpocock/skills.
 Several have been changed to write board records (tasks, decisions, questions
-and controls) in place of GitHub issues or files in the repository. Edit them
+and rules) in place of GitHub issues or files in the repository. Edit them
 here, never in `~/.agents/skills`, and never reinstall them with
 `npx skills`, which would replace the edits.
 
@@ -34,7 +34,7 @@ here, never in `~/.agents/skills`, and never reinstall them with
 ## Board's skills
 
 Board ships a skill for each of its plugins, such as `tasks`, `plans`,
-`changes` and `controls`. `board skills install` writes them into
+`workflow` and `rules`. `board skills install` writes them into
 `~/.claude/skills`, which is the same folder as `~/.agents/skills`. Each of
 these folders holds a `.board-skill` file that names the Board version that
 wrote it. Run `board skills install` again after each upgrade of Board, and

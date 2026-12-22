@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Use when writing a PR body, including after `changes.pr` drafts one."
+description: "Use when writing or rewriting a pull request body, such as at the build step of a board change."
 metadata:
   credits:
     skill: show-me
@@ -9,18 +9,39 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-For a change in Board, `board -C <board> call changes.pr --path /changes/<name>`
-writes the body to `/changes/<name>/pr.md`. It already holds the outcome, Why,
-Out of scope, What the tests prove and do not prove, Review, the records under
-Evidence and `Closes`. Add the sections below to that file and keep what
-`changes.pr` wrote. Running `changes.pr` again replaces `pr.md`, so add them
-after its last run. For a repository that no board mounts, the body is these
-sections alone.
+Write the body yourself, in a scratch file outside the repository:
+
+1. For a change on a board, run
+   `board -C <board> call workflow.brief --change /changes/<name>`. It gives
+   the task, the links (plan, answer, mockup, reports) and the notes. Read the
+   task and `plan.md` with `board -C <board> get <path>`. A repository that no
+   board mounts skips this step.
+2. Write the body to the scratch file in this order: one opening sentence with
+   the outcome from the plan, then the sections below, and `Closes #<n>` when a
+   GitHub issue exists.
+3. Name no board path and nothing private in the body. Check the file with
+   `jq -Rs '{to: "github:<owner>/<repo>", text: .}' < <file> | board -C <board> call boundary.check --stdin`.
+4. Pass it with `gh pr create --body-file <file>`, or
+   `gh pr edit <n> --body-file <file>` to replace an existing body.
 
 ```markdown
+<one sentence: the outcome, from the plan>
+
 ## Summary
 
 <diagram, diff-sketch, or tree>
+
+## Why
+
+<the plan's problem>
+
+## Out of scope
+
+<from the plan>
+
+## Tests
+
+<what the tests prove, and what they do not prove>
 
 ## Size
 
@@ -40,11 +61,9 @@ sections alone.
 **Blast Radius:** <one-word description>
 
 <optional: potential ramifications of merge>
-```
 
-Put Summary directly under the opening outcome. In `pr.md`, put the
-before-and-after lines at the top of its Evidence section, above the record
-list, and put Size and Merge Danger after Review.
+<only when a GitHub issue exists: Closes #<n>>
+```
 
 ## Sections
 

@@ -13,11 +13,15 @@ When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear me
 
 1. Run `board -C <board> tasks sync`, then `board -C <board> tasks available`, from the repository, then `board -C <board> tasks tree --root true`, as the `tasks` skill describes. When an open task already covers this bug, claim it with `board -C <board> tasks claim --path <path> --session <your local_ id>`.
 2. Check whether a board mounts the repository: `board -C <board> ls /repos` lists the mounts. When none does, skip to Phase 1, and commit the fix on a branch as the repository's own instructions say.
-3. When a board mounts it, the work goes through a change. If your first message begins with a `board-brief:` line for a change about this bug, go on to Phase 1. Otherwise start the change, after adding a task with `board -C <board> tasks add --title '<the bug>' --context /projects/<project>`, naming the project the repository belongs to, when step 1 found none:
+3. When a board mounts it, the work goes through a change. If your first message begins with a `board-brief:` line for a change about this bug, go on to Phase 1. Otherwise:
+   1. When step 1 found no task for this bug, add one with `board -C <board> tasks add --title '<the bug>' --context /projects/<project>`, where `<project>` is the project the repository belongs to.
+   2. Start the change on the task:
 
-       board -C <board> workflow start --task <task path> --workflow /workflows/change
+          board -C <board> workflow start --task <task path> --workflow /workflows/change
 
-   Give the output of `board -C <board> workflow brief --change /changes/<name>` to a fresh agent, with this skill and the bug. Phases 1 to 4 are the change's `plan` step: the loop and the debug logs stay in the agent's own worktree, and the plan names the hypothesis that turned out correct. Phases 5 and 6 are its `build` step. Before an agent first edits a repository file, it runs `board -C <board> rules for-path --path /repos/<name>/<file>` and follows what it returns.
+   3. Run `board -C <board> workflow brief --change /changes/<name>`. It prints JSON. Give its `brief` field, which begins with the `board-brief:` line, to a fresh agent, with this skill and the bug.
+
+   Phases 1 to 4 are the change's `plan` step. The plan step's brief says to change no code, which means that nothing from it is committed or pushed: the agent builds the loop and adds debug logs in a throwaway worktree, and removes that worktree once the plan is written. The plan records what the build agent needs to rebuild the loop in its own worktree: the loop's command, the minimised repro, and the hypothesis that turned out correct. Phases 5 and 6 are the change's `build` step, which starts from the plan. Before an agent first edits a repository file, it runs `board -C <board> rules for-path --path /repos/<name>/<file>` and follows what it returns.
 
 This step is done when you hold the brief of a change about this bug, or know that no board mounts the repository.
 

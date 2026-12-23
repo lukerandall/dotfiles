@@ -35,6 +35,8 @@ done
 page=${1:?usage: check.sh [--words N] [--sections N] [--no-evals] <page.html> [<output folder>]}
 out=${2:-$(mktemp -d)}
 mkdir -p "$out"
+# Chromium opens each render by a file:// address, which needs an absolute path.
+out=$(cd "$out" && pwd)
 failed=0
 fail() { echo "FAIL  $*"; failed=1; }
 pass() { echo "ok    $*"; }
@@ -106,14 +108,27 @@ if [ -n "$shape" ]; then printf '%s\n' "$shape" | while IFS= read -r line; do wa
 # 3b. Names from another context. NAMES='alpha,beta' fails the page when it or
 # the sources.tsv beside it holds one of the names, in any letter case.
 if [ -n "${NAMES:-}" ]; then
-  pattern=$(printf '%s' "$NAMES" | sed -e 's/[][\.*^$]/\\&/g' -e 's/ *, */|/g')
+  # Each name is matched as fixed text, so a name such as c++ is not read as a
+  # regular expression.
+  args=()
+  IFS=, read -ra list <<< "$NAMES"
+  for name in "${list[@]}"; do
+    name=$(printf '%s' "$name" | sed -e 's/^ *//' -e 's/ *$//')
+    [ -n "$name" ] && args+=(-e "$name")
+  done
   hits=""
+  errors=""
   for f in "$page" "$(dirname "$page")/sources.tsv"; do
     [ -f "$f" ] || continue
-    n=$(grep -Eiwc -- "$pattern" "$f")
+    [ ${#args[@]} -gt 0 ] || break
+    n=$(grep -Fiwc "${args[@]}" -- "$f" 2> "$out/names.err")
+    # grep exits 2 when it cannot search, and the check then fails.
+    if [ $? -gt 1 ]; then errors="$errors $(basename "$f"): $(head -1 "$out/names.err");"; continue; fi
     [ "$n" -gt 0 ] && hits="$hits $(basename "$f"): $n lines;"
   done
-  if [ -n "$hits" ]; then fail "names from another context:$hits list them with grep -Eiwn '$pattern'"; else pass "none of the names in NAMES"; fi
+  if [ -n "$errors" ]; then fail "the NAMES check could not run:$errors"
+  elif [ -n "$hits" ]; then fail "names from another context:$hits list them with grep -Fiwn -e <name> <file>"
+  else pass "none of the names in NAMES"; fi
 fi
 
 # 4. Render.

@@ -207,7 +207,7 @@ The page looks polished, and every visual element carries information.
 
 ## Page rules
 
-- One self-contained HTML file: its styles and script are inline, and it loads no image, script or data from a URL. The one external request is the font stylesheet in the skeleton, and each font stack falls back to system fonts.
+- One self-contained HTML file: its styles and script are inline, and it loads no image, script or data from a URL. The one external request is the font stylesheet in the skeleton, which is fetched from Google's font servers, and those servers see each reader's IP address. Each font stack falls back to system fonts, so removing the three font links in the head is safe for a page whose readers should not be seen by a third party.
 - Light and dark themes come from `light-dark()` custom properties with plain fallbacks, and `:root[data-theme=light]` and `:root[data-theme=dark]` override the system setting.
 - The layout works from 360px to wide screens with no sideways scroll. A `pre` scrolls inside its own box.
 - SVG text takes an explicit `fill` from a custom property.

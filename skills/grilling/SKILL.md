@@ -12,21 +12,7 @@ Before the first round, read what the board already settled. Use the board that 
 
 A recorded decision is a settled branch of the tree: cite it instead of asking it again, unless the plan contradicts it. An open question that bears on the plan joins the frontier. This step is done when every decision and open question that bears on the plan is either cited or placed on the frontier.
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
-
-Format a round like so:
-
-```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
-
-➡️ <your recommended answer>
-
----
-
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
-
-➡️ <your recommended answer>
-```
+Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the frontier in AskUserQuestion calls of up to four questions each, in frontier order. Give each question two or three sentences of context, put your recommended option first and mark it "(Recommended)". Record the answers, recompute the frontier, then send the next call. Do not list the questions in prose first.
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 

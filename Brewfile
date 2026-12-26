@@ -13,9 +13,6 @@ mas 'Slack',                id: 803453959
 mas 'StopTheMadness',       id: 1376402589
 # rubocop:enable Style/NumericLiterals
 
-tap 'atlassian/homebrew-acli'
-
-brew 'acli'
 brew 'argc'
 brew 'atuin'
 brew 'aws-sso-cli'
@@ -38,7 +35,7 @@ brew 'gron'
 brew 'gtop'
 brew 'jj'
 brew 'jq'
-brew 'mike-engel/jwt-cli/jwt-cli'
+brew 'jwt-cli'
 brew 'mise'
 brew 'neovim'
 brew 'overmind'
@@ -52,6 +49,19 @@ brew 'tuc'
 brew 'tz'
 brew 'xsv'
 brew 'zoxide'
+
+# Third-party taps: Homebrew loads a tap's formula only once it is trusted.
+# trusted: true makes brew bundle trust that one formula before installing it.
+brew 'atlassian/acli/acli', trusted: true
+
+# Crumbverse apps
+brew 'crumbkit/tap/board', trusted: true
+brew 'crumbkit/tap/compliance-site', trusted: true
+brew 'crumbkit/tap/deadband', trusted: true
+brew 'crumbkit/tap/flightdeck', trusted: true
+brew 'crumbkit/tap/jumpgate', trusted: true
+brew 'crumbkit/tap/mxv', trusted: true
+brew 'crumbkit/tap/starmap', trusted: true
 
 cask '1password'
 cask '1password-cli'

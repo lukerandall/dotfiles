@@ -64,12 +64,20 @@ verbatim, as its last line.
   repository concurrently, **work in an isolated checkout off the latest `main`,
   never the primary checkout** — a shared working copy
   corrupts under concurrent writers. Unless given more specific instructions,
-  start a task by creating/entering the worktree. When a repository's own
+  start a task by creating and entering that checkout. Where mxv is installed,
+  the checkout is an mxv workspace. Make it with
+  `mxv new NAME --no-sweep --repo REPO`, where REPO is the clone's path or
+  `https://github.com/OWNER/REPO`, and add `--branch BRANCH` or `--pr NUMBER`
+  for existing work. Enter it with
+  `mxv cd NAME REPOSITORY && cd "$(mxv cd NAME REPOSITORY)"`. When `mxv new`
+  refuses, do what its `help:` line says once and run it again. Use a Git
+  worktree only if it still refuses. When a repository's own
   instructions name a way to start work (in Stemma, the `start-work` skill),
   follow those instead, even if the harness already put the session in a
   worktree. If a task appears to require
-  the primary checkout, or to work outside a worktree, and that was not made
-  explicit in the instructions, **STOP and ask what to do** — do not assume.
+  the primary checkout, or to work outside an mxv workspace or worktree, and
+  that was not made explicit in the instructions, **STOP and ask what to do** —
+  do not assume.
 - Search with the Grep tool when the session has it. Grep is ripgrep and needs
   no permission approval.
   When the session has no Grep tool, run `rg` through Bash.

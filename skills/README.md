@@ -7,29 +7,19 @@ from several places, and each kind is updated in its own way.
 
 ## Skills kept in these dotfiles
 
-Each folder in this directory is a skill. `link_dotfiles.rb` symlinks
-`skills/<name>` to `~/.agents/skills/<name>`, and replaces any folder or
-symlink that is already there under that name. It also creates
-`~/.claude/skills -> ~/.agents/skills` when `~/.claude/skills` does not exist.
-A full run also links each file in `claude/` into `~/.claude`, but it keeps a
-real file that is already there, such as your own `~/.claude/settings.json`,
-and prints a warning that names it. To link only the skills, run:
+Each folder in this directory is a skill. `links.tsv` lists each one, and
+`./link-dotfiles.sh` links `skills/<name>` to `~/.agents/skills/<name>`. It
+refuses, and changes nothing, when another file or folder already has that
+name. Add a line to `links.tsv` for each new skill.
 
-    ruby -r ./link_dotfiles.rb -e 'DotfilesLinker.new(repo: Dir.pwd, home: Dir.home).link_skills'
-
-Run the linker, whole or skills only, from the primary checkout at
-`~/Code/dotfiles`, never from a worktree. Each link points into the checkout
-that ran it, so links made from a worktree break when the worktree is removed.
+Run it from the primary checkout at `~/Code/dotfiles`, never from a worktree,
+because each link points into the checkout that ran it.
 
 These skills started as copies of skills from github.com/mattpocock/skills.
 Several have been changed to write board records (tasks, decisions, questions
 and rules) in place of GitHub issues or files in the repository. Edit them
 here, never in `~/.agents/skills`, and never reinstall them with
 `npx skills`, which would replace the edits.
-
-`test/link_dotfiles_test.rb` checks the linking against a temporary home:
-
-    deadband run --label dotfiles-test -- ruby test/link_dotfiles_test.rb
 
 ## Board's skills
 

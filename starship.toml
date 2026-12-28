@@ -1,3 +1,6 @@
+# Bound external prompt commands; custom modules use sh without shell startup.
+command_timeout = 500
+
 palette = "catppuccin_macchiato"
 format = """\
   $username\
@@ -60,15 +63,16 @@ base = "#24273a"
 mantle = "#1e2030"
 crust = "#181926"
 
+
 # custom module for jj status
 [custom.jj]
-shell = ["sh"]
-ignore_timeout = true
+shell = ["/bin/sh", "-c"]
+use_stdin = false
 description = "current jj status"
 symbol = ""
 when = true
 command = '''
-jj root > /dev/null && jj log --revisions @ --no-graph --ignore-working-copy --color always --limit 1 --template '
+jj log --revisions @ --no-graph --ignore-working-copy --color always --limit 1 --template '
   separate(" ",
     "ȷȷ",
     change_id.shortest(4),
@@ -88,7 +92,7 @@ jj root > /dev/null && jj log --revisions @ --no-graph --ignore-working-copy --c
       )
     ) ++ raw_escape_sequence("\x1b[0m"),
   )
-'
+' 2>/dev/null
 '''
 
 # disable git modules
@@ -102,11 +106,13 @@ disabled = true
 disabled = true
 
 [git_branch]
-disabled = true
+# Used only by the custom fallback; the top-level format excludes $git_branch.
+disabled = false
 
 # re-enable git_branch as long as we're not in a jj repo
 [custom.git_branch]
-shell = ["sh"]
+shell = ["/bin/sh", "-c"]
+use_stdin = false
 when = true
-command = "jj root >/dev/null 2>&1 || starship module git_branch"
+command = "jj root --ignore-working-copy >/dev/null 2>&1 || starship module git_branch"
 description = "Only show git_branch if we're not in a jj repo"

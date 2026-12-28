@@ -1,0 +1,11 @@
+name: Check dotfiles
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install shellcheck shfmt fish starship jj ripgrep
+      - run: bash ./check.sh

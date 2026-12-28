@@ -1,0 +1,29 @@
+---
+name: grilling
+description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+---
+
+Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+
+Before the first round, read what the board already settled. Use the board that holds the work (the board the `work` skill names for its repository), and as `<context>` the board path of what the work concerns, such as its project, `/projects/<project>`, or its repository's mount, `/repos/<name>`:
+
+1. Run `board -C <board> search 'type:decision <words>'` with words from the plan, and read each decision that bears on the plan with `board -C <board> get <path>`. `board -C <board> refs <context>` lists every record that names the context. Older decisions name no context; `board -C <board> ls /projects/<project>/decisions` lists those.
+2. Run `board -C <board> plans open --context <context>` to list the questions still waiting for an answer.
+
+A recorded decision is a settled branch of the tree: cite it instead of asking it again, unless the plan contradicts it. An open question that bears on the plan joins the frontier. This step is done when every decision and open question that bears on the plan is either cited or placed on the frontier.
+
+Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the frontier in AskUserQuestion calls of up to four questions each, in frontier order. Give each question two or three sentences of context, put your recommended option first and mark it "(Recommended)". Record the answers, recompute the frontier, then send the next call. Do not list the questions in prose first.
+
+Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+
+Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
+
+The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+
+When the user defers a question (they want to think about it, or another person must answer it), record it before the session ends, so a later session finds it. File each deferred question with your recommended answer, as the `plans` skill describes:
+
+    board -C <board> plans ask --refs <context> --question '<the question>' --option 'a=<option a>' --option 'b=<option b>' --recommendation a --why '<why you recommend it>' --blocked_work '<what waits on it, in words>' --session <your local_ id>
+
+Add `--blocks /changes/<name>` when a change waits on the answer. A deferred question that stays only in the conversation is lost when the session is archived.
+
+When the user is Luke and he signs off what the grilling settled, record the sign-off in the board that holds the work (the board the `work` skill names for its repository) with `board -C <board> plans decide --refs <context> --decision '<the settled decision>' --why '<his reason>' --person luke`. Add `--urls` for each mockup or artifact he agreed, and another `--refs` for a board record he agreed, such as a plan. When a change exists, link the path it prints with `board -C <board> workflow next --change /changes/<name> --stay --link decision=<decision path>`.

@@ -1,13 +1,16 @@
 [tools]
 "cargo:https://github.com/lukerandall/shade" = "rev:6b7f8bcda0a66a1f6b230228095fbd22523bd125"
 "cargo:jj-vine" = "0.4.0"
+gh = "latest"
 go = "latest"
 jjui = "latest"
 node = "latest"
+pnpm = "latest"
 ruby = "latest"
-rust = "1.97.1"
+rust = "1.99.1"
 usage = "latest"
 uv = "latest"
+vp = "0.2.4"
 
 [settings]
 experimental = true

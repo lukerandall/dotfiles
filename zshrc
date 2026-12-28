@@ -1,6 +1,14 @@
 # Minimal fallback shell. Fish owns the full interactive setup.
 typeset -U path
-path=("$HOME/.local/bin" /opt/homebrew/bin /usr/local/bin $path)
+path=(
+    "$HOME/.local/bin"
+    "$HOME/.local/share/mise/shims"
+    "$HOME/.cargo/bin"
+    /Applications/Postgres.app/Contents/Versions/latest/bin
+    /opt/homebrew/bin
+    /usr/local/bin
+    $path
+)
 export PATH
 
 [[ -o interactive ]] || return
@@ -25,3 +33,7 @@ if [[ -z ${EDITOR:-} ]]; then
 fi
 export PAGER=${PAGER:-less}
 PROMPT='%n@%m %~ %# '
+
+if [[ -f "$HOME/.zshrc.local" ]]; then
+    source "$HOME/.zshrc.local"
+fi

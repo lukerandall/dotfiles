@@ -34,8 +34,8 @@ Stages stop on errors. Dry-run only describes stages and validates planned
 links; it does not simulate network availability, credentials, or installations.
 Homebrew and App Store installation may require interaction. The shell stage may
 ask for your password. macOS permission grants and account sign-ins remain manual.
-The Brewfile declares formula-level trust for the approved Atlassian CLI and
-JWT CLI sources with `trusted: true`. Homebrew Bundle applies these declarations
+The Brewfile declares formula-level trust for the Atlassian CLI and the
+crumbverse apps with `trusted: true`. Homebrew Bundle applies these declarations
 before loading the formulae; neither entire tap is trusted by setup.
 
 The links stage makes no changes if it finds a conflict. Existing correct links
@@ -56,7 +56,7 @@ Standalone commands remain available:
 ## Plugins and local state
 
 `fish/fish_plugins` declares plugins. Fisher's bootstrap source is pinned to its
-4.4.5 revision. Downloaded Fisher/fzf/done implementations and fish universal
+4.4.5 revision. Downloaded Fisher/fzf implementations and fish universal
 variables are ignored rather than versioned. Authored functions and the other
 existing completions remain tracked. Existing downloaded files are retained
 locally during this migration. If Fisher reports conflicts with old unmanaged
@@ -131,9 +131,10 @@ and are not stored in this repo. Repeat speed and delay retain their existing va
 ## Fallback zsh
 
 `zshrc` supplies a basic prompt, history, vi keys, and built-in completion. It
-preserves the inherited PATH and adds Homebrew and local executables. Neovim is
-used if available, otherwise vi. No plugins, network bootstrap, runtime managers,
-or local override files are loaded. Fish remains the primary shell.
+preserves the inherited PATH and adds Homebrew, mise shims, Cargo, Postgres.app and
+local executables, then loads `~/.zshrc.local` when it exists. Neovim is used if
+available, otherwise vi. It loads no plugins and downloads nothing. Fish remains
+the primary shell.
 
 The old `zsh/` helpers are removed and `~/.zsh` is no longer managed. An existing
 `~/.zsh` link may remain dangling; zsh no longer reads it. Existing history and

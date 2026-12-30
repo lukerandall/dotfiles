@@ -53,10 +53,14 @@ messages, and status updates.
 ## Questions waiting on me
 
 Don't list or repeat questions waiting on me. File each one as a board
-record. Name the count from `board call plans.waiting` once when it changes,
+record. Name the count from the Board waiting line once when it changes,
 and list the questions only for /ask or when I ask for them. When the Board
-mod puts a waiting line in your context, end your reply with that line,
-verbatim, as its last line.
+mod puts a waiting line in your context in a turn, end that reply with the
+newest one, verbatim, as its last line. Run `board call plans.waiting` only when
+no waiting line has arrived in this session, or once after you file,
+withdraw or answer a question in that turn. A session whose replies go to
+another agent, such as an orchestrator or a delegated worker, ends no reply
+with a waiting line.
 
 ## Tools
 

@@ -1,12 +1,92 @@
 {
   "$type": "board/plugin-manifest/v1",
   "name": "xray",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Repo xray and pull-based trew compliance views across mounted repositories.",
   "metadata": {
     "area": "understanding"
   },
   "programs": {
+    "trew-pull-check": {
+      "program": "trew-pull",
+      "args": [
+        "check",
+        "--standards",
+        {
+          "name": "standards",
+          "kind": "path"
+        },
+        "--json",
+        {
+          "name": "repo",
+          "kind": "path"
+        }
+      ],
+      "timeout": 60
+    },
+    "trew-pull-check-ref": {
+      "program": "trew-pull",
+      "args": [
+        "check",
+        "--standards",
+        {
+          "name": "standards",
+          "kind": "path"
+        },
+        "--git-ref",
+        {
+          "name": "git_ref",
+          "kind": "pattern",
+          "pattern": "[A-Za-z0-9._/@^-]+"
+        },
+        "--json",
+        {
+          "name": "repo",
+          "kind": "path"
+        }
+      ],
+      "timeout": 60
+    },
+    "trew-pull-facts": {
+      "program": "trew-pull",
+      "args": [
+        "facts",
+        "--standards",
+        {
+          "name": "standards",
+          "kind": "path"
+        },
+        "--json",
+        {
+          "name": "repo",
+          "kind": "path"
+        }
+      ],
+      "timeout": 60
+    },
+    "trew-pull-facts-ref": {
+      "program": "trew-pull",
+      "args": [
+        "facts",
+        "--standards",
+        {
+          "name": "standards",
+          "kind": "path"
+        },
+        "--git-ref",
+        {
+          "name": "git_ref",
+          "kind": "pattern",
+          "pattern": "[A-Za-z0-9._/@^-]+"
+        },
+        "--json",
+        {
+          "name": "repo",
+          "kind": "path"
+        }
+      ],
+      "timeout": 60
+    },
     "trew-check": {
       "program": "trew",
       "args": [
@@ -144,8 +224,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "path",
-          "standards"
+          "path"
         ],
         "properties": {
           "path": {
@@ -157,7 +236,7 @@
           "standards": {
             "type": "string",
             "pattern": "^/",
-            "description": "Absolute filesystem path to the central trew standards.toml file."
+            "description": "Absolute filesystem path to the central trew standards.toml file; defaults to board-local /standards/trew.toml when omitted."
           },
           "git-ref": {
             "type": "string",

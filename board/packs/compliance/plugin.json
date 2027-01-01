@@ -1,0 +1,91 @@
+{
+  "$type": "board/plugin-manifest/v1",
+  "name": "compliance",
+  "version": "0.1.0",
+  "description": "Pure-Starlark fleet compliance scorecard, top failing facts, and per-repo history over recorded trew runs.",
+  "metadata": {
+    "area": "understanding"
+  },
+  "capabilities": [
+    {
+      "name": "status",
+      "description": "Fleet compliance scorecard across the latest recorded run of every suite matching prefix.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "prefix": {
+            "type": "string",
+            "pattern": "^/",
+            "default": "/suites/trew-",
+            "description": "Suite path prefix to aggregate; defaults to /suites/trew-."
+          },
+          "failing": {
+            "type": "boolean",
+            "default": false,
+            "description": "Return only repositories with at least one failing fact."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "failures",
+      "description": "Aggregate every failing fact across the latest run of each compliance suite, ranked by repo count.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "prefix": {
+            "type": "string",
+            "pattern": "^/",
+            "default": "/suites/trew-",
+            "description": "Suite path prefix to aggregate; defaults to /suites/trew-."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "history",
+      "description": "Recent compliance run history for one repository, including newly fixed and newly regressed facts.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Repository name (e.g. board), mount path (/repos/board), or suite path (/suites/trew-board)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "description": "Maximum number of recent runs to return; defaults to 10."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

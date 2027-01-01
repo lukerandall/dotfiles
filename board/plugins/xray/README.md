@@ -14,8 +14,10 @@ Requires Board with first-class user-global Starlark plugins (`~/.config/board/p
   overrides/waivers), open tasks, recent decisions, and latest runs.
 - `board xray all` — compact fleet overview of every mounted repository under
   `/repos` (or `--under <prefix>`).
-- `board xray compliance --path /repos/<name> --standards /abs/path/standards.toml [--git-ref origin/main] [--suite /suites/trew-<name>] [--facts] [--record]`
-  — runs pull-based `trew` against the mounted repository and returns structured
+- `board xray compliance --path /repos/<name> [--standards /abs/path/standards.toml] [--git-ref origin/main] [--suite /suites/trew-<name>] [--facts] [--record]`
+  — runs pull-based `trew` (preferring `trew-pull` when installed beside a
+  legacy `trew`, falling back to `trew`) against the mounted repository using
+  `--standards` or board-local `/standards/trew.toml`, and returns structured
   pass/fail/waived results plus a schema-valid `runs/run/v1` `run_record` ready
   to pipe into `board put` (or pass `--record` on Board 0.9.0+ to persist it
   directly via `runs.record`).

@@ -78,8 +78,10 @@ def _mount_info(path, mounts = None, commits = None):
     loc, _ = board.locate(path + "/_", missing = True)
     if loc == None or loc.get("mounts", 0) == 0:
         return None
-    parent = path.rpartition("/")[0] or "/"
-    commit = commits.get(path) if commits != None else _mount_commits(parent).get(path)
+    commit = loc.get("commit")
+    if commit == None:
+        parent = path.rpartition("/")[0] or "/"
+        commit = commits.get(path) if commits != None else _mount_commits(parent).get(path)
     return {
         "path": path,
         "repo": loc["repository"],
@@ -423,6 +425,37 @@ def _run_record(path, mount, report, suite, git_ref, started, finished):
         "results": results,
     }
 
+def _resolve_standards(given):
+    """Resolve the central trew standards.toml path from --standards or board-local /standards/trew.toml."""
+    if given:
+        return given
+    loc, _ = board.locate("/standards/trew.toml")
+    if loc != None and loc.get("exists") and loc.get("repository") and loc.get("path"):
+        return loc["repository"].rstrip("/") + "/" + loc["path"].lstrip("/")
+    _refuse(
+        "compliance",
+        "no_standards",
+        "no --standards path given and /standards/trew.toml was not found on this board",
+        "pass --standards /abs/path/standards.toml or add /standards/trew.toml to the board",
+    )
+
+def _run_trew(facts_only, git_ref, standards, repo_fs):
+    """Run pull-based trew, preferring `trew-pull` when installed beside a legacy `trew` binary and falling back to `trew`."""
+    if facts_only:
+        pair = (programs.trew_pull_facts_ref, programs.trew_facts_ref) if git_ref else (programs.trew_pull_facts, programs.trew_facts)
+    else:
+        pair = (programs.trew_pull_check_ref, programs.trew_check_ref) if git_ref else (programs.trew_pull_check, programs.trew_check)
+
+    if git_ref:
+        out, err = board.run(pair[0], standards = standards, git_ref = git_ref, repo = repo_fs)
+        if err != None:
+            out, err = board.run(pair[1], standards = standards, git_ref = git_ref, repo = repo_fs)
+    else:
+        out, err = board.run(pair[0], standards = standards, repo = repo_fs)
+        if err != None:
+            out, err = board.run(pair[1], standards = standards, repo = repo_fs)
+    return out, err
+
 def compliance(input):
     path = _clean_path(input["path"])
     mount = _mount_info(path)
@@ -444,7 +477,7 @@ def compliance(input):
             fields = {"path": path, "repo": repo_fs},
         )
 
-    standards = input["standards"]
+    standards = _resolve_standards(input.get("standards"))
     git_ref = input.get("git-ref")
     facts_only = input.get("facts", False)
     want_record = input.get("record", False)
@@ -457,15 +490,7 @@ def compliance(input):
         )
     started = board.clock()["now"]
 
-    if facts_only:
-        if git_ref:
-            out, err = board.run(programs.trew_facts_ref, standards = standards, git_ref = git_ref, repo = repo_fs)
-        else:
-            out, err = board.run(programs.trew_facts, standards = standards, repo = repo_fs)
-    elif git_ref:
-        out, err = board.run(programs.trew_check_ref, standards = standards, git_ref = git_ref, repo = repo_fs)
-    else:
-        out, err = board.run(programs.trew_check, standards = standards, repo = repo_fs)
+    out, err = _run_trew(facts_only, git_ref, standards, repo_fs)
 
     finished = board.clock()["now"]
     if err != None:

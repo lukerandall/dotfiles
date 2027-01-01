@@ -29,6 +29,7 @@ agents/instructions.md|.codex/AGENTS.md
 claude/settings.json|.claude/settings.json
 ssh/config|.ssh/config
 gh/config.yml|.config/gh/config.yml
+board/plugins|.config/board/plugins
 skills/code-review|.agents/skills/code-review
 skills/codebase-design|.agents/skills/codebase-design
 skills/diagnosing-bugs|.agents/skills/diagnosing-bugs

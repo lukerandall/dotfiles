@@ -1,0 +1,187 @@
+{
+  "$type": "board/plugin-manifest/v1",
+  "name": "xray",
+  "version": "0.1.0",
+  "description": "Repo xray and pull-based trew compliance views across mounted repositories.",
+  "metadata": {
+    "area": "understanding"
+  },
+  "programs": {
+    "trew-check": {
+      "program": "trew",
+      "args": [
+        "check",
+        "--standards",
+        {
+          "name": "standards",
+          "kind": "path"
+        },
+        "--json",
+        {
+          "name": "repo",
+          "kind": "path"
+        }
+      ],
+      "timeout": 60
+    },
+    "trew-check-ref": {
+      "program": "trew",
+      "args": [
+        "check",
+        "--standards",
+        {
+          "name": "standards",
+          "kind": "path"
+        },
+        "--git-ref",
+        {
+          "name": "git_ref",
+          "kind": "pattern",
+          "pattern": "[A-Za-z0-9._/@^-]+"
+        },
+        "--json",
+        {
+          "name": "repo",
+          "kind": "path"
+        }
+      ],
+      "timeout": 60
+    },
+    "trew-facts": {
+      "program": "trew",
+      "args": [
+        "facts",
+        "--standards",
+        {
+          "name": "standards",
+          "kind": "path"
+        },
+        "--json",
+        {
+          "name": "repo",
+          "kind": "path"
+        }
+      ],
+      "timeout": 60
+    },
+    "trew-facts-ref": {
+      "program": "trew",
+      "args": [
+        "facts",
+        "--standards",
+        {
+          "name": "standards",
+          "kind": "path"
+        },
+        "--git-ref",
+        {
+          "name": "git_ref",
+          "kind": "pattern",
+          "pattern": "[A-Za-z0-9._/@^-]+"
+        },
+        "--json",
+        {
+          "name": "repo",
+          "kind": "path"
+        }
+      ],
+      "timeout": 60
+    }
+  },
+  "capabilities": [
+    {
+      "name": "repo",
+      "description": "Structural and board-context xray of one mounted repository: stacks, packages, CI, docs/skills, effective workflow, active rules, open tasks, recent decisions, and latest runs.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^/",
+            "format": "board-path",
+            "description": "The mounted repository's board path, such as /repos/my-repo."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "all",
+      "description": "Compact xray across every mounted repository in the board.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "under": {
+            "type": "string",
+            "pattern": "^/",
+            "format": "board-path",
+            "default": "/repos",
+            "description": "Mount prefix to scan; defaults to /repos."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compliance",
+      "description": "Run pull-based trew compliance against a mounted repository and return structured results plus a schema-valid runs/run/v1 record ready for `board put`.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "standards"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^/",
+            "format": "board-path",
+            "description": "The mounted repository's board path, such as /repos/my-repo."
+          },
+          "standards": {
+            "type": "string",
+            "pattern": "^/",
+            "description": "Absolute filesystem path to the central trew standards.toml file."
+          },
+          "git-ref": {
+            "type": "string",
+            "description": "Optional git ref (such as origin/main) for trew to read instead of the working tree."
+          },
+          "suite": {
+            "type": "string",
+            "pattern": "^/",
+            "format": "board-path",
+            "description": "Suite path for the emitted runs/run/v1 record; defaults to /suites/trew-<name>."
+          },
+          "facts": {
+            "type": "boolean",
+            "default": false,
+            "description": "Run `trew facts` (all observed values, always exit 0) instead of `trew check`."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

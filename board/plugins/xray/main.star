@@ -30,6 +30,8 @@ AGENT_DOCS = [
 
 PACKAGE_ROOTS = ["crates", "packages", "apps", "services", "libs"]
 
+PACKAGE_MARKERS = ["Cargo.toml", "package.json", "pyproject.toml", "go.mod", "Package.swift"]
+
 DONE_STATUSES = ["done", "closed", "dropped", "cancelled"]
 
 def _refuse(cap, reason, message, hint = None, fields = None):
@@ -47,7 +49,27 @@ def _mounts_map():
             found[row["path"]] = row
     return found
 
-def _mount_info(path, mounts = None):
+def _mount_commits(under):
+    """Map of mount path -> pinned commit SHA discovered from lightweight typed records across mounts."""
+    prefix = "" if under == "/" else under
+    commits = {}
+    for rec_type in ["rules/rule/v2", "rules/rule/v1", "workflow/workflow/v1"]:
+        for row in board.records(type = rec_type):
+            repo = row.get("repo")
+            if not repo or repo == "worktree":
+                continue
+            p = row["path"]
+            if prefix and not p.startswith(prefix + "/"):
+                continue
+            rest = p[len(prefix) + 1:] if prefix else p[1:]
+            seg = rest.split("/", 1)[0]
+            if seg:
+                owner = (prefix + "/" + seg) if prefix else ("/" + seg)
+                if owner not in commits:
+                    commits[owner] = repo
+    return commits
+
+def _mount_info(path, mounts = None, commits = None):
     """Resolve mount metadata for `path` using pointer index + board.locate."""
     if mounts == None:
         mounts = _mounts_map()
@@ -56,16 +78,57 @@ def _mount_info(path, mounts = None):
     loc, _ = board.locate(path + "/_", missing = True)
     if loc == None or loc.get("mounts", 0) == 0:
         return None
-    commit = None
-    for row in board.records(under = path):
-        if row["repo"] and row["repo"] != "worktree":
-            commit = row["repo"]
-            break
+    parent = path.rpartition("/")[0] or "/"
+    commit = commits.get(path) if commits != None else _mount_commits(parent).get(path)
     return {
         "path": path,
         "repo": loc["repository"],
         "commit": commit,
     }
+
+def _bulk_fleet_index(under, mount_paths):
+    """Collect CI workflows, skills, and package directories across all mounts in 7 bulk queries."""
+    prefix = "" if under == "/" else under
+    by_mount = {
+        p: {"ci_workflows": [], "skills": [], "packages": {}, "stacks": {}}
+        for p in mount_paths
+    }
+
+    def _owner(entry_path):
+        rest = entry_path[len(prefix) + 1:] if prefix else entry_path[1:]
+        seg = rest.split("/", 1)[0]
+        owner = (prefix + "/" + seg) if prefix else ("/" + seg)
+        return owner if owner in by_mount else None
+
+    for e in board.entries(glob = prefix + "/*/.github/workflows/*"):
+        p = e["path"]
+        if not (p.endswith(".yml") or p.endswith(".yaml")):
+            continue
+        owner = _owner(p)
+        if owner != None and len(p[len(owner) + 1:].split("/")) == 3:
+            by_mount[owner]["ci_workflows"].append(p)
+
+    for e in board.entries(glob = prefix + "/*SKILL.md"):
+        p = e["path"]
+        if not p.endswith("/SKILL.md"):
+            continue
+        owner = _owner(p)
+        if owner != None:
+            by_mount[owner]["skills"].append(p)
+
+    for marker in PACKAGE_MARKERS:
+        for e in board.entries(glob = prefix + "/*/*/*/" + marker):
+            p = e["path"]
+            owner = _owner(p)
+            if owner == None:
+                continue
+            parts = p[len(owner) + 1:].split("/")
+            if len(parts) == 3 and parts[0] in PACKAGE_ROOTS:
+                by_mount[owner]["packages"][parts[0] + "/" + parts[1]] = True
+                if marker in STACK_MANIFESTS:
+                    by_mount[owner]["stacks"][STACK_MANIFESTS[marker]] = True
+
+    return by_mount
 
 def _scan_tree(mount_path):
     """Inspect indexed entries under `mount_path` for stacks, packages, CI, docs, and skills."""
@@ -257,7 +320,7 @@ def all(input):
     under = _clean_path(input.get("under") or "/repos")
     caps = _enabled_caps()
     all_mounts = _mounts_map()
-    mounts = []
+    direct = []
     for p in sorted(all_mounts.keys()):
         # Direct mounts under `under` (skip nested mounts inside mounted boards).
         if under == "/":
@@ -268,25 +331,38 @@ def all(input):
             continue
         if not rest or "/" in rest:
             continue
-        info = _mount_info(p, all_mounts)
-        if info != None:
-            mounts.append(info)
+        direct.append(p)
 
+    fleet = _bulk_fleet_index(under, direct)
+    commits = _mount_commits(under)
     repos = []
-    for info in sorted(mounts, key = lambda m: m["path"]):
-        p = info["path"]
-        tree = _scan_tree(p)
+    for p in direct:
+        prefix = p + "/"
+        top_entries = board.entries(under = p, recursive = False)
+        info = _mount_info(p, all_mounts, commits = commits)
+        if info == None:
+            continue
+        bucket = fleet[p]
+        stacks = dict(bucket["stacks"])
+        has_agents = False
+        for entry in top_entries:
+            rel = entry["path"][len(prefix):] if entry["path"].startswith(prefix) else ""
+            if not rel or "/" in rel:
+                continue
+            if rel in STACK_MANIFESTS:
+                stacks[STACK_MANIFESTS[rel]] = True
+            if rel == "AGENTS.md":
+                has_agents = True
         wf = _effective_workflow(p, caps)
         repos.append({
             "path": p,
             "repo": info["repo"],
             "commit": info["commit"][:8] if info["commit"] else None,
-            "files": tree["files"],
-            "stacks": tree["stacks"],
-            "packages": len(tree["packages"]),
-            "ci_workflows": len(tree["ci_workflows"]),
-            "has_agents_md": (p + "/AGENTS.md") in tree["docs"],
-            "skills": len(tree["skills"]),
+            "stacks": sorted(stacks.keys()),
+            "packages": len(bucket["packages"]),
+            "ci_workflows": len(bucket["ci_workflows"]),
+            "has_agents_md": has_agents,
+            "skills": len(bucket["skills"]),
             "workflow": wf["workflow"] if wf != None else None,
             "workflow_layer": wf["source_layer"] if wf != None else None,
         })
@@ -371,6 +447,14 @@ def compliance(input):
     standards = input["standards"]
     git_ref = input.get("git-ref")
     facts_only = input.get("facts", False)
+    want_record = input.get("record", False)
+    if want_record and "runs.record" not in _enabled_caps():
+        _refuse(
+            "compliance",
+            "no_runs_record",
+            "`runs.record` is not available on this board; enable the runs plugin on Board 0.9.0+",
+            "upgrade to Board 0.9.0+ and run `board plugin enable runs`, or omit --record and pipe `run_record` to `board put`",
+        )
     started = board.clock()["now"]
 
     if facts_only:
@@ -414,6 +498,33 @@ def compliance(input):
     suite = input.get("suite") or ("/suites/trew-" + name)
     run_record = _run_record(path, mount, report, suite, git_ref, started, finished)
 
+    recorded = None
+    if want_record:
+        rec_out, rec_err = board.call("runs.record", {
+            "suite": suite,
+            "kind": "compliance",
+            "method": "Pull-based trew compliance check via xray compliance.",
+            "subjects": [path],
+            "scope": "full",
+            "dirty": git_ref == None,
+            "started": started,
+            "finished": finished,
+            "versions": run_record["versions"],
+            "summary": run_record["summary"],
+            "measures": run_record["measures"],
+            "results": run_record["results"],
+            "written_by": "xray/compliance",
+        })
+        if rec_err != None:
+            _refuse(
+                "compliance",
+                "record_failed",
+                "could not record run via runs.record: %s" % rec_err["message"],
+                rec_err.get("hint"),
+                fields = rec_err,
+            )
+        recorded = rec_out
+
     return {
         "path": path,
         "repo": repo_fs,
@@ -424,4 +535,5 @@ def compliance(input):
         "not_applicable": report.get("not_applicable", 0),
         "facts": report.get("facts", []),
         "run_record": run_record,
+        "recorded": recorded,
     }

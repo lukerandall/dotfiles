@@ -562,3 +562,132 @@ def compliance(input):
         "run_record": run_record,
         "recorded": recorded,
     }
+def fleet(input):
+    args = input if input != None else {}
+    under = _clean_path(args.get("under") or "/repos")
+    standards = _resolve_standards(args.get("standards"))
+    git_ref = args.get("git-ref")
+    want_record = bool(args.get("record", False))
+    include_empty = bool(args.get("include_empty", False))
+
+    if want_record and "runs.record" not in _enabled_caps():
+        _refuse(
+            "fleet",
+            "no_runs_record",
+            "`runs.record` is not available on this board; enable the runs plugin on Board 0.9.0+",
+            "upgrade to Board 0.9.0+ and run `board plugin enable runs`, or omit --record",
+        )
+
+    mounts = _mounts_map()
+    prefix = "" if under == "/" else under + "/"
+    mount_paths = sorted([
+        p for p in mounts
+        if p.startswith(prefix) and "/" not in p[len(prefix):]
+    ])
+
+    repos = []
+    errors = []
+    green = 0
+    failing = 0
+    skipped_no_facts = 0
+    skipped_no_path = 0
+    recorded_count = 0
+
+    for path in mount_paths:
+        mount = _mount_info(path, mounts = mounts)
+        if mount == None or not mount.get("repo") or not mount["repo"].startswith("/"):
+            skipped_no_path += 1
+            continue
+        repo_fs = mount["repo"]
+        started = board.clock()["now"]
+        out, err = _run_trew(False, git_ref, standards, repo_fs)
+        finished = board.clock()["now"]
+
+        if err != None:
+            errors.append({"path": path, "error": err.get("message") or "trew failed"})
+            continue
+        if out["exit"] not in (0, 1):
+            errors.append({"path": path, "error": (out.get("stderr") or "").strip() or ("exit " + str(out["exit"]))})
+            continue
+
+        report = json.decode(out["stdout"], default = None)
+        if report == None or type(report) != "dict":
+            errors.append({"path": path, "error": "invalid JSON output from trew"})
+            continue
+
+        passed = report.get("passed", 0)
+        failed = report.get("failed", 0)
+        waived = report.get("waived", 0)
+        not_applicable = report.get("not_applicable", 0)
+        applicable = passed + failed + waived
+
+        if applicable == 0:
+            skipped_no_facts += 1
+            if not include_empty:
+                continue
+
+        if applicable > 0:
+            if failed == 0:
+                green += 1
+            else:
+                failing += 1
+
+        name = path.rpartition("/")[2]
+        suite = "/suites/trew-" + name
+        recorded_path = None
+        if want_record and applicable > 0:
+            run_record = _run_record(path, mount, report, suite, git_ref, started, finished)
+            rec_out, rec_err = board.call("runs.record", {
+                "suite": suite,
+                "kind": "compliance",
+                "method": "Pull-based trew compliance check via xray fleet.",
+                "subjects": [path],
+                "scope": "full",
+                "dirty": git_ref == None,
+                "started": started,
+                "finished": finished,
+                "versions": run_record["versions"],
+                "summary": run_record["summary"],
+                "measures": run_record["measures"],
+                "results": run_record["results"],
+                "written_by": "xray/compliance",
+            })
+            if rec_err != None:
+                errors.append({"path": path, "error": "runs.record failed: " + (rec_err.get("message") or "")})
+            else:
+                recorded_path = rec_out.get("path") if type(rec_out) == "dict" else None
+                recorded_count += 1
+
+        failing_facts = sorted([
+            f["id"] for f in (report.get("facts") or [])
+            if f.get("verdict") == "fail" and f.get("id")
+        ])
+        entry = {
+            "path": path,
+            "name": name,
+            "passed": passed,
+            "failed": failed,
+            "waived": waived,
+            "not_applicable": not_applicable,
+            "failing_facts": failing_facts,
+        }
+        if recorded_path:
+            entry["recorded"] = recorded_path
+        repos.append(entry)
+
+    repos = sorted(repos, key = lambda r: (-r["failed"], r["name"]))
+    return {
+        "under": under,
+        "standards": standards,
+        "git_ref": git_ref,
+        "total_mounts": len(mount_paths),
+        "scanned": green + failing,
+        "green": green,
+        "failing": failing,
+        "skipped_no_facts": skipped_no_facts,
+        "skipped_no_path": skipped_no_path,
+        "errors_count": len(errors),
+        "recorded_count": recorded_count,
+        "repos": repos,
+        "errors": errors,
+    }

@@ -1,7 +1,7 @@
 {
   "$type": "board/plugin-manifest/v1",
   "name": "xray",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Repo xray and pull-based trew compliance views across mounted repositories.",
   "metadata": {
     "area": "understanding"
@@ -257,6 +257,48 @@
             "type": "boolean",
             "default": false,
             "description": "Persist the emitted runs/run/v1 record via `runs.record` (auto-creating the suite if absent; requires Board 0.9.0+ with the runs plugin enabled)."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "fleet",
+      "description": "Run pull-based trew compliance across every mounted repository under a prefix in one command, optionally recording runs for every repo with applicable facts.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "under": {
+            "type": "string",
+            "pattern": "^/",
+            "format": "board-path",
+            "default": "/repos",
+            "description": "Mount prefix to scan; defaults to /repos."
+          },
+          "standards": {
+            "type": "string",
+            "pattern": "^/",
+            "description": "Absolute path to central trew standards.toml; defaults to board-local /standards/trew.toml."
+          },
+          "git-ref": {
+            "type": "string",
+            "description": "Optional git ref (such as origin/main) for trew to read instead of each working tree."
+          },
+          "record": {
+            "type": "boolean",
+            "default": false,
+            "description": "Persist a runs/run/v1 record via runs.record for every repository with at least one applicable fact."
+          },
+          "include_empty": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include repositories with zero applicable facts in the returned list."
           }
         }
       },

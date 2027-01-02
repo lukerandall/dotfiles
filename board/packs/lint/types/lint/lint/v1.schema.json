@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "description": "`lint/lint/v1`: one lint a board turns on, at `/lints/<name>`: the\ncapability that runs it, the input it is given, and what it looks for.\n`board call lint.run` calls each one and reports its findings.",
+  "properties": {
+    "$type": {
+      "const": "lint/lint/v1",
+      "description": "The record's type.",
+      "type": "string"
+    },
+    "call": {
+      "description": "The capability that runs the lint, as `<plugin>.<capability>`, such as\n`lint.handoffs`. It takes an object and returns `{\"findings\": [{\"path\", \"says\"}]}`.",
+      "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$",
+      "type": "string"
+    },
+    "input": {
+      "additionalProperties": {},
+      "description": "The input the capability is called with; `{}` when left out.",
+      "type": "object"
+    },
+    "says": {
+      "description": "What the lint looks for and why, shown beside its findings.",
+      "type": "string",
+      "x-board-prose": true
+    }
+  },
+  "required": [
+    "$type",
+    "call",
+    "says"
+  ],
+  "title": "LintRecord",
+  "type": "object"
+}

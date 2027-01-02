@@ -1,0 +1,174 @@
+{
+  "$type": "board/plugin-manifest/v1",
+  "name": "lint",
+  "version": "0.1.0",
+  "description": "Lints a board and reports what needs tidying, refusing nothing. Each lint is a capability a lint/lint/v1 record under /lints/ names; `board call lint.run` calls each one and lists its findings. lint.handoffs finds a handoff over its byte budget or written as dated history, and lint.root-files a file at the board root that its allow list does not name. SKILL.md in the plugin's directory says how to add a lint.",
+  "metadata": {"area": "governance"},
+  "types": ["lint/lint/v1"],
+  "capabilities": [
+    {
+      "name": "run",
+      "description": "Call each lint a record under /lints/ names, or only the one `lint` names, and list each with its findings, or with why it could not run. A record whose capability Board does not list as read-only, such as one that runs a program, or that names lint.run, is reported as invalid and not called, so nothing is written. Failed lints come first, then lints with findings, then clean ones. Nothing is refused because of a finding.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lint": {
+            "description": "The lint/lint/v1 record to run alone, such as /lints/handoffs.",
+            "type": "string",
+            "format": "board-path",
+            "pattern": "^/"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["lints", "total", "failed"],
+        "properties": {
+          "lints": {
+            "description": "One entry per lint record: failed ones first, then those with findings, then clean ones, each in path order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["lint", "findings"],
+              "properties": {
+                "lint": {"description": "The lint/lint/v1 record.", "type": "string"},
+                "call": {"description": "The capability the record names.", "type": "string"},
+                "says": {"description": "What the lint looks for, as its record says.", "type": "string"},
+                "findings": {
+                  "description": "What the lint found, empty when it found nothing or could not run.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["path", "says"],
+                    "properties": {
+                      "path": {"description": "The entry the finding is about.", "type": "string"},
+                      "says": {"description": "What is wrong with it.", "type": "string"}
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "failure": {
+                  "description": "Why the lint could not run: lint::lint::invalid for a record Board cannot read as a lint or whose capability may write, lint::run::bad_findings for a lint that returned no findings list, or the code its capability refused with.",
+                  "type": "object",
+                  "required": ["code", "message"],
+                  "properties": {
+                    "code": {"type": "string"},
+                    "message": {"type": "string"}
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "total": {"description": "The findings of every lint.", "type": "integer"},
+          "failed": {"description": "The lints that could not run.", "type": "integer"},
+          "note": {"description": "Why the list is empty, when no lint record exists.", "type": "string"}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "timeout": 120
+    },
+    {
+      "name": "handoffs",
+      "description": "Find each handoff the glob matches that holds more than max_bytes bytes, or at least dated_headings headings that carry a date, which is how a handoff written as dated history reads.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "glob": {
+            "description": "An SQLite GLOB of the handoffs' logical paths; `*` also matches `/`.",
+            "type": "string",
+            "pattern": "^/",
+            "default": "/projects/*/handoff.md"
+          },
+          "max_bytes": {
+            "description": "The most bytes a handoff holds before it is found.",
+            "type": "integer",
+            "minimum": 1,
+            "default": 8000
+          },
+          "dated_headings": {
+            "description": "How many headings carrying a date, such as 2026-11-13, a handoff holds before it is found.",
+            "type": "integer",
+            "minimum": 1,
+            "default": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["findings"],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "says"],
+              "properties": {
+                "path": {"description": "The handoff.", "type": "string"},
+                "says": {"description": "What is wrong with it.", "type": "string"}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "root-files",
+      "description": "Find each file directly at the board root whose file name the allow list does not name, such as a scratch file left there. Folders and the files in them are not looked at.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["allow"],
+        "properties": {
+          "allow": {
+            "description": "The file names a board root may hold, such as AGENTS.md; a record is named with its extension, such as queue.json.",
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["findings"],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "says"],
+              "properties": {
+                "path": {"description": "The root file, as Board lists it.", "type": "string"},
+                "says": {"description": "What is wrong with it.", "type": "string"}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
